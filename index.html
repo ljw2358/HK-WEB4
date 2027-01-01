@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HK-WEB3 · UBI 분배 시스템</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
       --bg: #0b0914;
@@ -100,20 +101,6 @@
     .btn-purple { background: var(--purple-2); color: #fff; }
     .btn-ghost { background: var(--card-2); color: #fde68a; border: 1px solid var(--border); }
     .btn-teal { background: var(--teal); color: #05201d; }
-
-    .sdk-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-    }
-    .sdk-status { color: #5eead4; font-weight: 700; }
 
     .hero {
       background: linear-gradient(145deg, #35206d 0%, #1a1433 100%);
@@ -272,13 +259,6 @@
         </div>
         <select id="langSelect" aria-label="언어 선택"></select>
       </div>
-      <div class="sdk-strip">
-        <div>SDK 상태: <span id="sdkStatusText" class="sdk-status">대기 중 (안전 가드 활성)</span></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="connectPiBtn" class="btn-purple" type="button" style="padding:7px 12px; font-size:12px;">Pi SDK 연결</button>
-          <button id="piPayTestBtn" class="btn-ghost" type="button" style="padding:7px 12px; font-size:12px;">결제 콜백 점검</button>
-        </div>
-      </div>
       <div id="langMeta" class="meta-line">한국어 (KO) · 60개국어 지원</div>
     </section>
 
@@ -423,7 +403,7 @@
       version: "2.0",
       sandbox: true,
       scopes: ["username", "payments"],
-      apiBase: "" // 서버 승인/완료 엔드포인트 연결 시 입력
+      apiBase: ""
     };
 
     const LANG_60 = [
@@ -554,93 +534,34 @@
       document.getElementById("modalBackdrop").classList.remove("open");
     });
 
-    // Pi SDK 안전 가드 및 콜백
     let piSession = { connected: false, user: null, lastIncompletePaymentId: null };
-
-    function getPiGuard() {
-      const pi = window.Pi;
-      if (!pi || typeof pi.authenticate !== "function") {
-        return { ok: false, reason: "Pi Browser 외부 환경 (window.Pi 미검출)" };
-      }
-      return { ok: true, pi };
-    }
-
-    async function serverHook(path, payload) {
-      if (!PI_SDK_CONFIG.apiBase) return { mocked: true, path, payload };
-      const res = await fetch(`${PI_SDK_CONFIG.apiBase}${path}`, {
+    function serverHook(path, payload) {
+      if (!PI_SDK_CONFIG.apiBase) return Promise.resolve({ mocked: true, path, payload });
+      return fetch(`${PI_SDK_CONFIG.apiBase}${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
-      });
-      return res.json();
+      }).then((r) => r.json()).catch(() => ({ queued: true, path }));
     }
-
     function onIncompletePaymentFound(payment) {
       piSession.lastIncompletePaymentId = payment?.identifier || "PENDING";
-      document.getElementById("sdkStatusText").textContent = `미완료 결제 감지 (${piSession.lastIncompletePaymentId})`;
       return serverHook("/api/pi/incomplete", { payment });
     }
-
-    async function connectPiSafe() {
-      const guard = getPiGuard();
-      const statusEl = document.getElementById("sdkStatusText");
-      if (!guard.ok) {
-        statusEl.textContent = `오프라인/일반 브라우저 가드 유지`;
-        openModal("Pi SDK 안전 가드 안내", `${guard.reason}\n\n화면·계산기·원장 기록은 정상 동작합니다. Pi Browser에서 열면 실제 인증이 실행됩니다.`);
-        return;
-      }
+    (function initPiGuard() {
+      const pi = window.Pi;
+      if (!pi || typeof pi.authenticate !== "function") return;
       try {
-        if (typeof guard.pi.init === "function") {
-          guard.pi.init({ version: PI_SDK_CONFIG.version, sandbox: PI_SDK_CONFIG.sandbox });
+        if (typeof pi.init === "function") {
+          pi.init({ version: PI_SDK_CONFIG.version, sandbox: PI_SDK_CONFIG.sandbox });
         }
-        const auth = await guard.pi.authenticate(PI_SDK_CONFIG.scopes, onIncompletePaymentFound);
-        piSession.connected = true;
-        piSession.user = auth?.user || null;
-        statusEl.textContent = `연결됨 (${piSession.user?.username || "Pi 회원"})`;
-        openModal("Pi SDK 인증 완료", JSON.stringify({ connected: true, user: piSession.user }, null, 2));
-      } catch (err) {
-        statusEl.textContent = "인증 취소/오류 (가드 유지)";
-        openModal("Pi SDK 인증 오류", String(err?.message || err));
-      }
-    }
-
-    async function checkPaymentCallbacks() {
-      const guard = getPiGuard();
-      const payload = {
-        config: PI_SDK_CONFIG,
-        session: piSession,
-        callbacks: {
-          onIncompletePaymentFound: typeof onIncompletePaymentFound === "function",
-          onReadyForServerApproval: true,
-          onReadyForServerCompletion: true
-        }
-      };
-      if (!guard.ok) {
-        openModal("결제 콜백 점검 (일반 브라우저)", JSON.stringify({ ...payload, guard }, null, 2));
-        return;
-      }
-      try {
-        const payment = await guard.pi.createPayment(
-          {
-            amount: 0.01,
-            memo: "HK-WEB3 UBI Ledger Sync",
-            metadata: { referral: document.getElementById("refCodeInput").value || "ljw2358" }
-          },
-          {
-            onReadyForServerApproval: (paymentId) => serverHook("/api/pi/approve", { paymentId }),
-            onReadyForServerCompletion: (paymentId, txid) => serverHook("/api/pi/complete", { paymentId, txid }),
-            onCancel: (paymentId) => openModal("결제 취소", `paymentId: ${paymentId}`),
-            onError: (error, payment) => openModal("결제 오류", `${error?.message || error}\n${JSON.stringify(payment || {})}`)
-          }
-        );
-        openModal("결제 생성됨", JSON.stringify(payment, null, 2));
-      } catch (err) {
-        openModal("결제 콜백 점검 결과", String(err?.message || err));
-      }
-    }
-
-    document.getElementById("connectPiBtn").addEventListener("click", connectPiSafe);
-    document.getElementById("piPayTestBtn").addEventListener("click", checkPaymentCallbacks);
+        pi.authenticate(PI_SDK_CONFIG.scopes, onIncompletePaymentFound)
+          .then((auth) => {
+            piSession.connected = true;
+            piSession.user = auth?.user || null;
+          })
+          .catch(() => {});
+      } catch (_) {}
+    })();
 
     const langSelect = document.getElementById("langSelect");
     LANG_60.forEach((l) => {
@@ -850,7 +771,7 @@
     function replyCs(msg) {
       const text = (msg || "").trim();
       if (!text) return;
-      let answer = "분배 계산(40/30/30), 원장 기록·재전송, 3×3 패턴·QR 보안 게이트, Pi SDK 가드를 지원합니다.";
+      let answer = "분배 계산(40/30/30), 원장 기록·재전송, 3×3 패턴·QR 보안 게이트를 지원합니다.";
       if (text.includes("비율") || text.includes("30") || text.includes("40")) {
         answer = "순이익 기준 UBI 풀 40%, HK홀딩스 30%, 직접기부 30%로 계산됩니다.";
       } else if (text.includes("재전송") || text.includes("원장")) {
@@ -875,3 +796,5 @@
   </script>
 </body>
 </html>
+
+
