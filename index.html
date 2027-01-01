@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>HKWB · hkwb.world — Web3 디지털 뱅크</title>
-  <!-- Pi Network SDK -->
+  <!-- Pi Network SDK v2.0 -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
@@ -30,7 +30,6 @@
       line-height: 1.5;
       overflow-x: hidden;
     }
-    /* 상단 헤더: 좌측 끝 삼선(글자 없음), hkwb.world, 우측 끝 언어선택기 */
     .topbar {
       position: sticky;
       top: 0;
@@ -98,7 +97,6 @@
       outline: none;
     }
 
-    /* 삼선 드로어(백서 50선·법무 전용) */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -160,7 +158,6 @@
       white-space: pre-line;
     }
 
-    /* 메인 */
     .container { max-width: 1100px; margin: 0 auto; padding: 18px 14px 80px; }
     .hero {
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(21, 18, 38, 0.94));
@@ -249,15 +246,15 @@
     }
     .field { display: grid; gap: 5px; margin-bottom: 10px; }
     .field label { font-size: 12px; color: var(--muted); }
-    .field input, .field select {
-      height: 38px;
-      padding: 0 10px;
+    .field input, .field select, .field textarea {
+      padding: 8px 10px;
       background: var(--bg-2);
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 9px;
       font-size: 13px;
     }
+    .field input, .field select { height: 38px; }
     .btn {
       height: 38px;
       padding: 0 14px;
@@ -289,6 +286,19 @@
       border-bottom: 1px dashed rgba(255,255,255,0.08);
     }
     .result-row:last-child { border-bottom: 0; }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .ledger-table th, .ledger-table td {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 7px 6px;
+      text-align: left;
+    }
+    .ledger-table th { color: var(--gold); }
 
     .steps {
       display: grid;
@@ -346,11 +356,7 @@
     }
     .node.selected { background: var(--gold); box-shadow: 0 0 12px var(--gold); }
 
-    .scroll-list {
-      max-height: 460px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
+    .scroll-list { max-height: 440px; overflow-y: auto; padding-right: 4px; }
     details.acc {
       background: var(--bg-2);
       border: 1px solid rgba(255,255,255,0.1);
@@ -358,15 +364,9 @@
       padding: 10px 13px;
       margin-bottom: 7px;
     }
-    details.acc summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--gold);
-      font-size: 13px;
-    }
+    details.acc summary { cursor: pointer; font-weight: 700; color: var(--gold); font-size: 13px; }
     details.acc p { margin: 7px 0 0; color: var(--muted); font-size: 12.5px; }
 
-    /* ASI 삐니 위젯 */
     .asi-fab {
       position: fixed;
       right: 16px;
@@ -397,37 +397,11 @@
       box-shadow: 0 16px 40px rgba(0,0,0,0.6);
     }
     .asi-panel.open { display: block; }
-    .asi-log {
-      max-height: 210px;
-      overflow-y: auto;
-      display: grid;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-    }
-    .msg-ai {
-      background: rgba(139, 92, 246, 0.18);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .msg-user {
-      background: rgba(240, 201, 92, 0.14);
-      border: 1px solid rgba(240, 201, 92, 0.3);
-      border-radius: 10px;
-      padding: 8px 10px;
-      text-align: right;
-    }
+    .asi-log { max-height: 210px; overflow-y: auto; display: grid; gap: 8px; margin-bottom: 10px; font-size: 12.5px; }
+    .msg-ai { background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 10px; padding: 8px 10px; }
+    .msg-user { background: rgba(240, 201, 92, 0.14); border: 1px solid rgba(240, 201, 92, 0.3); border-radius: 10px; padding: 8px 10px; text-align: right; }
     .asi-form { display: flex; gap: 6px; }
-    .asi-form input {
-      flex: 1;
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--text);
-    }
+    .asi-form input { flex: 1; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
   </style>
 </head>
 <body>
@@ -461,14 +435,14 @@
   </aside>
 
   <main class="container">
-    <!-- 히어로 + Pi SDK -->
+    <!-- 히어로 + Pi SDK v2.0 -->
     <section class="hero">
       <div class="hero-badge" id="heroBadge">HKWB · Web3 디지털 뱅크 · Pi SDK v2.0</div>
       <h1 id="heroTitle">HKWB Web3 디지털 뱅크</h1>
-      <p id="heroDesc">HK-BANK 기준 이율 대비 +2%p 예치 설계, 8개 분산 레일, 6단계 인증, SHA-256 3×3 패턴락 QR, 60개국어, FAQ 20선, 백서 50선을 통합했습니다.</p>
+      <p id="heroDesc">HK-BANK 기준 이율 +2%p 예치 설계, Pi SDK v2.0 연동, UBI 분산 분배, 60개국어, FAQ 20선, 백서 50선을 통합했습니다.</p>
       <div class="action-row">
         <button type="button" id="piAuthBtn" class="btn">Pi SDK 로그인</button>
-        <button type="button" id="piPayBtn" class="btn secondary">테스트 Pi 결제 (0.01)</button>
+        <button type="button" id="piPayBtn" class="btn secondary">파이 에코시스템 분배 결제 (0.01 Pi)</button>
       </div>
       <div class="kpi-grid">
         <div class="kpi"><div class="label">Pi SDK 상태</div><div class="val" id="piStatusVal">초기화 대기</div></div>
@@ -487,10 +461,14 @@
       <div id="grid2x5" class="grid-2x5"></div>
     </section>
 
-    <!-- 예치·수익·HK홀딩스 시뮬레이터 -->
+    <!-- UBI 분산 분배 계산기 + 분배 원장 + 리퍼럴 + JSON 내보내기 -->
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">예치 이율 · 로봇/회원 수익 · HK홀딩스 시뮬레이터</h2>
+        <h2 class="section-title">UBI 분산 분배 계산 · 분배 원장 · 리퍼럴 · JSON 내보내기</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="exportJsonBtn" class="btn secondary">문자열 JSON 내보내기</button>
+          <button type="button" id="downloadJsonBtn" class="btn">JSON 파일 다운로드</button>
+        </div>
       </div>
       <div class="sim-grid">
         <div>
@@ -499,12 +477,19 @@
             <input id="hkBankRate" type="number" step="0.1" value="3.5" />
           </div>
           <div class="field">
-            <label for="depositAmt">예치 원금 (Pi / KRW 환산 단위)</label>
+            <label for="depositAmt">예치 원금 (Pi / 단위)</label>
             <input id="depositAmt" type="number" step="100" value="10000" />
           </div>
           <div class="field">
-            <label for="robotRev">로봇·에코시스템 창출 수익 (기간 기준)</label>
-            <input id="robotRev" type="number" step="50" value="1200" />
+            <label for="ubiPool">UBI 분배 재원 풀 (Pi)</label>
+            <input id="ubiPool" type="number" step="10" value="1000" />
+          </div>
+          <div class="field">
+            <label for="participantScore">참여자 가중치(1~100) / 전체 가중치</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input id="userWeight" type="number" min="1" max="100" value="25" />
+              <input id="totalWeight" type="number" min="1" value="500" />
+            </div>
           </div>
           <div class="field">
             <label for="earlyWithdraw">조기 해지 여부</label>
@@ -513,9 +498,30 @@
               <option value="yes">조기 해지 (2% 차감)</option>
             </select>
           </div>
-          <button type="button" id="calcBtn" class="btn">시뮬레이션 계산</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="calcBtn" class="btn">분배 계산 및 원장 기록</button>
+            <button type="button" id="genRefBtn" class="btn secondary">리퍼럴 링크 생성</button>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="refLinkOut">리퍼럴 링크</label>
+            <input id="refLinkOut" type="text" readonly value="https://hkwb.world/?ref=HKWB-LJWW" />
+          </div>
         </div>
-        <div id="simResult" class="result-box"></div>
+        <div>
+          <div id="simResult" class="result-box"></div>
+          <div style="overflow-x:auto;">
+            <table class="ledger-table" aria-label="분배 원장 기록">
+              <thead>
+                <tr><th>시각</th><th>구분</th><th>UBI 배분</th><th>홀딩스 30%</th><th>TX/해시</th></tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label for="jsonExportBox">원장 JSON 문자열</label>
+        <textarea id="jsonExportBox" rows="5" readonly></textarea>
       </div>
     </section>
 
@@ -569,7 +575,7 @@
       <button type="button" id="asiClose" class="close-btn">닫기</button>
     </div>
     <div id="asiLog" class="asi-log">
-      <div class="msg-ai">안녕하세요, 혜공 형님. ASI 삐니입니다. 60개국어, FAQ 20선, 백서 50선, Pi SDK 안내를 도와드릴게요.</div>
+      <div class="msg-ai">안녕하세요, 혜공 형님. ASI 삐니입니다. Pi SDK v2.0, UBI 분배 계산, 원장 JSON 내보내기, 60개국어를 지원합니다.</div>
     </div>
     <form id="asiForm" class="asi-form">
       <input id="asiInput" type="text" placeholder="질문을 입력하세요..." required />
@@ -579,26 +585,67 @@
 
   <script>
     (function () {
-      // 0. Pi SDK 초기화
+      // 0. Pi SDK v2.0 초기화 + 결제/인증
       const piStatusVal = document.getElementById("piStatusVal");
+      let piUser = null;
+      const ledger = [];
+
+      function onIncompletePaymentFound(payment) {
+        console.log("Pi 미완료 결제 복구:", payment);
+        piStatusVal.textContent = "미완료 결제";
+      }
+
       function initPiSdk() {
         if (window.Pi && typeof window.Pi.init === "function") {
           window.Pi.init({ version: "2.0", sandbox: true });
-          piStatusVal.textContent = "SDK 준비됨";
+          piStatusVal.textContent = "SDK v2.0 준비";
         } else {
           piStatusVal.textContent = "웹 미리보기";
         }
       }
       initPiSdk();
 
+      function recordLedger(type, ubiAmt, holdings30, txRef) {
+        const entry = {
+          ts: new Date().toISOString(),
+          type,
+          ubiDistribution: Number(ubiAmt.toFixed(4)),
+          hkHoldings30: Number(holdings30.toFixed(4)),
+          txRef
+        };
+        ledger.unshift(entry);
+        renderLedger();
+      }
+
+      function renderLedger() {
+        const tbody = document.getElementById("ledgerBody");
+        tbody.innerHTML = ledger.slice(0, 12).map(row => `
+          <tr>
+            <td>${row.ts.slice(11, 19)}</td>
+            <td>${row.type}</td>
+            <td>${row.ubiDistribution}</td>
+            <td>${row.hkHoldings30}</td>
+            <td>${row.txRef}</td>
+          </tr>
+        `).join("");
+        document.getElementById("jsonExportBox").value = JSON.stringify({
+          domain: "hkwb.world",
+          sdk: "Pi SDK v2.0",
+          referral: document.getElementById("refLinkOut").value,
+          entries: ledger
+        }, null, 2);
+      }
+
       document.getElementById("piAuthBtn").addEventListener("click", async () => {
         if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-          alert("Pi Browser 환경에서 실행하면 Pi 계정 인증이 진행됩니다.");
+          alert("Pi Browser 환경에서 실행하면 Pi SDK 인증이 진행됩니다.");
           return;
         }
         try {
-          const auth = await window.Pi.authenticate(["username", "payments"], (p) => console.log("미완료 결제:", p));
-          piStatusVal.textContent = "@" + (auth.user?.username || "인증완료");
+          const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+          piUser = auth.user;
+          piStatusVal.textContent = "@" + (piUser?.username || "인증완료");
+          document.getElementById("refLinkOut").value = `https://hkwb.world/?ref=${encodeURIComponent(piUser?.username || "HKWB")}`;
         } catch (err) {
           console.error(err);
           piStatusVal.textContent = "인증 취소";
@@ -607,82 +654,86 @@
 
       document.getElementById("piPayBtn").addEventListener("click", () => {
         if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-          alert("Pi Browser 환경에서 테스트 Pi 결제를 호출할 수 있습니다.");
+          recordLedger("시뮬레이션 분배결제", 0.01, 0.003, "SIM-" + Date.now().toString(36));
+          alert("웹 미리보기 상태라 원장에 시뮬레이션 분배결제가 기록되었습니다. Pi Browser에서는 Pi.createPayment가 호출됩니다.");
           return;
         }
         window.Pi.createPayment(
-          { amount: 0.01, memo: "HKWB 테스트넷 예치 확인", metadata: { app: "HKWB", domain: "hkwb.world" } },
+          { amount: 0.01, memo: "HKWB 에코시스템 분배 결제", metadata: { app: "HKWB", domain: "hkwb.world" } },
           {
-            onReadyForServerApproval: (id) => console.log("승인 대기:", id),
-            onReadyForServerCompletion: (id, txid) => { console.log("완료:", id, txid); piStatusVal.textContent = "결제 완료"; },
-            onCancel: (id) => console.log("취소:", id),
-            onError: (e) => console.error("결제 오류:", e)
+            onReadyForServerApproval: (paymentId) => console.log("승인 대기:", paymentId),
+            onReadyForServerCompletion: (paymentId, txid) => {
+              piStatusVal.textContent = "결제 완료";
+              recordLedger("Pi 분배결제", 0.01, 0.003, txid || paymentId);
+            },
+            onCancel: (paymentId) => console.log("취소:", paymentId),
+            onError: (err) => console.error("결제 오류:", err)
           }
         );
       });
 
-      // 1. 60개국어 실제 전환 + RTL 반영
+      // 1. 60개국어 + RTL
       const LANGUAGES = [
-        ["ko", "한국어 (KO)", "HKWB Web3 디지털 뱅크", "HK-BANK 기준 이율 +2%p 예치 설계, 60개국어·FAQ 20선·백서 50선 통합"],
-        ["en", "English (EN)", "HKWB Web3 Digital Bank", "HK-BANK +2%p deposit model, 60 languages, 20 FAQs & 50 whitepaper chapters"],
-        ["ja", "日本語 (JA)", "HKWB Web3 デジタルバンク", "HK-BANK基準金利+2%p預金設計、60言語・FAQ20選・白書50選を統合"],
-        ["zh-CN", "简体中文", "HKWB Web3 数字银行", "HK-BANK基准利率+2%p存款设计，集成60种语言、20条FAQ与50篇白皮书"],
-        ["zh-TW", "繁體中文", "HKWB Web3 數位銀行", "HK-BANK基準利率+2%p存款設計，整合60種語言、20條FAQ與50篇白皮書"],
-        ["es", "Español", "Banco Digital Web3 HKWB", "Base HK-BANK +2%p, 60 idiomas, 20 preguntas y 50 capítulos del libro blanco"],
-        ["fr", "Français", "Banque Numérique Web3 HKWB", "Base HK-BANK +2%p, 60 langues, 20 FAQ et 50 chapitres du livre blanc"],
-        ["de", "Deutsch", "HKWB Web3 Digitalbank", "HK-BANK Basis +2%p, 60 Sprachen, 20 FAQs & 50 Whitepaper-Punkte"],
-        ["pt", "Português", "Banco Digital Web3 HKWB", "Base HK-BANK +2%p, 60 idiomas, 20 FAQs e 50 capítulos do whitepaper"],
-        ["ru", "Русский", "Цифровой банк Web3 HKWB", "База HK-BANK +2%p, 60 языков, 20 FAQ и 50 глав белой книги"],
-        ["ar", "العربية", "بنك HKWB الرقمي Web3", "أساس HK-BANK +2%p، 60 لغة، 20 سؤالاً شائعاً و50 فصلاً من الورقة البيضاء"],
-        ["hi", "हिन्दी", "HKWB Web3 डिजिटल बैंक", "HK-BANK आधार +2%p, 60 भाषाएं, 20 FAQ और 50 श्वेतपत्र अध्याय"],
-        ["vi", "Tiếng Việt", "Ngân hàng số Web3 HKWB", "Nền tảng HK-BANK +2%p, 60 ngôn ngữ, 20 FAQ & 50 mục sách trắng"],
-        ["th", "ไทย", "ธนาคารดิจิทัล Web3 HKWB", "ฐาน HK-BANK +2%p, 60 ภาษา, 20 FAQ และ 50 หัวข้อสมุดปกขาว"],
-        ["id", "Bahasa Indonesia", "Bank Digital Web3 HKWB", "Dasar HK-BANK +2%p, 60 bahasa, 20 FAQ & 50 bab whitepaper"],
-        ["ms", "Bahasa Melayu", "Bank Digital Web3 HKWB", "Asas HK-BANK +2%p, 60 bahasa, 20 FAQ & 50 bab kertas putih"],
-        ["tr", "Türkçe", "HKWB Web3 Dijital Banka", "HK-BANK tabanı +2%p, 60 dil, 20 SSS ve 50 beyaz kağıt maddesi"],
-        ["it", "Italiano", "Banca Digitale Web3 HKWB", "Base HK-BANK +2%p, 60 lingue, 20 FAQ e 50 capitoli whitepaper"],
-        ["nl", "Nederlands", "HKWB Web3 Digitale Bank", "HK-BANK basis +2%p, 60 talen, 20 FAQ's & 50 whitepaper-onderdelen"],
-        ["pl", "Polski", "Bank Cyfrowy Web3 HKWB", "Baza HK-BANK +2%p, 60 języków, 20 FAQ i 50 rozdziałów whitepaper"],
-        ["uk", "Українська", "Цифровий банк Web3 HKWB", "База HK-BANK +2%p, 60 мов, 20 FAQ та 50 розділів whitepaper"],
-        ["sv", "Svenska", "HKWB Web3 Digitalbank", "HK-BANK bas +2%p, 60 språk, 20 FAQ & 50 vitboksdelar"],
-        ["no", "Norsk", "HKWB Web3 Digitalbank", "HK-BANK base +2%p, 60 språk, 20 FAQ og 50 hvitbokpunkter"],
-        ["da", "Dansk", "HKWB Web3 Digitalbank", "HK-BANK base +2%p, 60 sprog, 20 FAQ & 50 hvidbogsafsnit"],
-        ["fi", "Suomi", "HKWB Web3 Digipankki", "HK-BANK +2%p, 60 kieltä, 20 FAQ ja 50 valkoisen kirjan kohtaa"],
-        ["cs", "Čeština", "HKWB Web3 Digitální banka", "Základ HK-BANK +2%p, 60 jazyků, 20 FAQ a 50 bodů whitepaperu"],
-        ["el", "Ελληνικά", "Ψηφιακή Τράπεζα Web3 HKWB", "Βάση HK-BANK +2%p, 60 γλώσσες, 20 FAQ & 50 κεφάλαια"],
-        ["he", "עברית", "בנק דיגיטלי Web3 HKWB", "בסיס HK-BANK +2%p, 60 שפות, 20 שאלות ותשובות ו-50 פרקי מסמך"],
-        ["hu", "Magyar", "HKWB Web3 Digitális Bank", "HK-BANK +2%p, 60 nyelv, 20 GYIK és 50 fehér könyv pont"],
-        ["ro", "Română", "Bancă Digitală Web3 HKWB", "Bază HK-BANK +2%p, 60 limbi, 20 FAQ și 50 capitole"],
-        ["sk", "Slovenčina", "HKWB Web3 Digitálna banka", "Základ HK-BANK +2%p, 60 jazykov, 20 FAQ a 50 bodov"],
-        ["bg", "Български", "HKWB Web3 Дигитална банка", "База HK-BANK +2%p, 60 езика, 20 FAQ и 50 точки"],
-        ["hr", "Hrvatski", "HKWB Web3 Digitalna banka", "Baza HK-BANK +2%p, 60 jezika, 20 FAQ i 50 točaka"],
-        ["sr", "Српски", "HKWB Web3 Дигитална банка", "База HK-BANK +2%p, 60 језика, 20 FAQ и 50 тачака"],
-        ["sl", "Slovenščina", "HKWB Web3 Digitalna banka", "Osnova HK-BANK +2%p, 60 jezikov, 20 FAQ in 50 točk"],
-        ["et", "Eesti", "HKWB Web3 Digipank", "HK-BANK +2%p, 60 keelt, 20 KKK-d ja 50 peatükki"],
-        ["lv", "Latviešu", "HKWB Web3 Digitālā banka", "HK-BANK +2%p, 60 valodas, 20 BUJ un 50 sadaļas"],
-        ["lt", "Lietuvių", "HKWB Web3 Skaitmeninis bankas", "HK-BANK +2%p, 60 kalbų, 20 DUK ir 50 skyrių"],
-        ["fa", "فارسی", "بانک دیجیتال Web3 HKWB", "مبنای HK-BANK +2%p، 60 زبان، 20 پرسش و 50 بخش وایت پپر"],
-        ["ur", "اردو", "HKWB Web3 ڈیجیٹل بینک", "HK-BANK بنیاد +2%p، 60 زبانیں، 20 سوالات اور 50 ابواب"],
-        ["bn", "বাংলা", "HKWB Web3 ডিজিটাল ব্যাংক", "HK-BANK ভিত্তি +2%p, 60 ভাষা, 20 FAQ ও 50 অধ্যায়"],
-        ["ta", "தமிழ்", "HKWB Web3 டிஜிட்டல் வங்கி", "HK-BANK +2%p, 60 மொழிகள், 20 FAQ & 50 அத்தியாயங்கள்"],
-        ["te", "తెలుగు", "HKWB Web3 డిజిటల్ బ్యాంక్", "HK-BANK +2%p, 60 భాషలు, 20 FAQ & 50 అధ్యాయాలు"],
-        ["mr", "मराठी", "HKWB Web3 डिजिटल बँक", "HK-BANK +2%p, 60 भाषा, 20 FAQ आणि 50 प्रकरणे"],
-        ["gu", "ગુજરાતી", "HKWB Web3 ડિજિટલ બેંક", "HK-BANK +2%p, 60 ભાષાઓ, 20 FAQ અને 50 પ્રકરણો"],
-        ["kn", "ಕನ್ನಡ", "HKWB Web3 ಡಿಜಿಟಲ್ ಬ್ಯಾಂಕ್", "HK-BANK +2%p, 60 ಭಾಷೆಗಳು, 20 FAQ ಮತ್ತು 50 ಅಧ್ಯಾಯಗಳು"],
-        ["ml", "മലയാളം", "HKWB Web3 ഡിജിറ്റൽ ബാങ്ക്", "HK-BANK +2%p, 60 ഭാഷകൾ, 20 FAQ & 50 അധ്യായങ്ങൾ"],
-        ["pa", "ਪੰਜਾਬੀ", "HKWB Web3 ਡਿਜੀਟਲ ਬੈਂਕ", "HK-BANK +2%p, 60 ਭਾਸ਼ਾਵਾਂ, 20 FAQ ਅਤੇ 50 ਅਧਿਆਇ"],
-        ["sw", "Kiswahili", "Benki ya Kidijitali Web3 HKWB", "Msingi HK-BANK +2%p, lugha 60, FAQ 20 na sura 50"],
-        ["am", "አማርኛ", "HKWB Web3 ዲጂታል ባንክ", "HK-BANK +2%p፣ 60 ቋንቋዎች፣ 20 FAQ እና 50 ምዕራፎች"],
-        ["fil", "Filipino", "HKWB Web3 Digital Bank", "HK-BANK +2%p, 60 wika, 20 FAQ at 50 kabanata"],
-        ["km", "ខ្មែរ", "ធនាគារឌីជីថល Web3 HKWB", "HK-BANK +2%p, 60 ភាសា, 20 FAQ និង 50 ជំពូក"],
-        ["lo", "ລາວ", "ທະນາຄານດິຈິຕອນ Web3 HKWB", "HK-BANK +2%p, 60 ພາສາ, 20 FAQ ແລະ 50 ບົດ"],
-        ["my", "မြန်မာ", "HKWB Web3 ဒစ်ဂျစ်တယ်ဘဏ်", "HK-BANK +2%p, ဘာသာ 60, FAQ 20 နှင့် အခန်း 50"],
-        ["ka", "ქართული", "HKWB Web3 ციფრული ბანკი", "HK-BANK +2%p, 60 ენა, 20 FAQ და 50 თავი"],
-        ["az", "Azərbaycan", "HKWB Web3 Rəqəmsal Bank", "HK-BANK +2%p, 60 dil, 20 FAQ və 50 fəsil"],
-        ["kk", "Қазақ", "HKWB Web3 Цифрлық банкі", "HK-BANK +2%p, 60 тіл, 20 FAQ және 50 тарау"],
-        ["uz", "Oʻzbek", "HKWB Web3 Raqamli bank", "HK-BANK +2%p, 60 til, 20 FAQ va 50 bob"],
-        ["mn", "Монгол", "HKWB Web3 Дижитал банк", "HK-BANK +2%p, 60 хэл, 20 FAQ ба 50 бүлэг"],
-        ["is", "Íslenska", "HKWB Web3 Stafrænn banki", "HK-BANK +2%p, 60 tungumál, 20 FAQ og 50 kaflar"]
+        ["ko", "한국어 (KO)", "HKWB Web3 디지털 뱅크", "HK-BANK 기준 이율 +2%p 예치 설계, Pi SDK v2.0, UBI 분산 분배, 60개국어·FAQ 20선·백서 50선 통합"],
+        ["en", "English (EN)", "HKWB Web3 Digital Bank", "HK-BANK +2%p deposit model, Pi SDK v2.0, UBI distribution, 60 languages, 20 FAQs & 50 whitepapers"],
+        ["ja", "日本語 (JA)", "HKWB Web3 デジタルバンク", "HK-BANK基準金利+2%p、Pi SDK v2.0、UBI分散分配、60言語・FAQ20選・白書50選"],
+        ["zh-CN", "简体中文", "HKWB Web3 数字银行", "HK-BANK+2%p、Pi SDK v2.0、UBI分布式分配、60种语言、20条FAQ与50篇白皮书"],
+        ["zh-TW", "繁體中文", "HKWB Web3 數位銀行", "HK-BANK+2%p、Pi SDK v2.0、UBI分散式分配、60種語言、20條FAQ與50篇白皮書"],
+        ["es", "Español", "Banco Digital Web3 HKWB", "Base HK-BANK +2%p, Pi SDK v2.0, distribución UBI, 60 idiomas"],
+        ["fr", "Français", "Banque Numérique Web3 HKWB", "Base HK-BANK +2%p, Pi SDK v2.0, distribution UBI, 60 langues"],
+        ["de", "Deutsch", "HKWB Web3 Digitalbank", "HK-BANK +2%p, Pi SDK v2.0, UBI-Verteilung, 60 Sprachen"],
+        ["pt", "Português", "Banco Digital Web3 HKWB", "Base HK-BANK +2%p, Pi SDK v2.0, distribuição UBI, 60 idiomas"],
+        ["ru", "Русский", "Цифровой банк Web3 HKWB", "База HK-BANK +2%p, Pi SDK v2.0, распределение UBI, 60 языков"],
+        ["ar", "العربية", "بنك HKWB الرقمي Web3", "أساس HK-BANK +2%p، Pi SDK v2.0، توزيع UBI، 60 لغة"],
+        ["hi", "हिन्दी", "HKWB Web3 डिजिटल बैंक", "HK-BANK +2%p, Pi SDK v2.0, UBI वितरण, 60 भाषाएं"],
+        ["vi", "Tiếng Việt", "Ngân hàng số Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, phân phối UBI, 60 ngôn ngữ"],
+        ["th", "ไทย", "ธนาคารดิจิทัล Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, กระจาย UBI, 60 ภาษา"],
+        ["id", "Bahasa Indonesia", "Bank Digital Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, distribusi UBI, 60 bahasa"],
+        ["ms", "Bahasa Melayu", "Bank Digital Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, agihan UBI, 60 bahasa"],
+        ["tr", "Türkçe", "HKWB Web3 Dijital Banka", "HK-BANK +2%p, Pi SDK v2.0, UBI dağıtımı, 60 dil"],
+        ["it", "Italiano", "Banca Digitale Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, distribuzione UBI, 60 lingue"],
+        ["nl", "Nederlands", "HKWB Web3 Digitale Bank", "HK-BANK +2%p, Pi SDK v2.0, UBI-verdeling, 60 talen"],
+        ["pl", "Polski", "Bank Cyfrowy Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, dystrybucja UBI, 60 języków"],
+        ["uk", "Українська", "Цифровий банк Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, розподіл UBI, 60 мов"],
+        ["sv", "Svenska", "HKWB Web3 Digitalbank", "HK-BANK +2%p, Pi SDK v2.0, UBI-fördelning, 60 språk"],
+        ["no", "Norsk", "HKWB Web3 Digitalbank", "HK-BANK +2%p, Pi SDK v2.0, UBI-fordeling, 60 språk"],
+        ["da", "Dansk", "HKWB Web3 Digitalbank", "HK-BANK +2%p, Pi SDK v2.0, UBI-fordeling, 60 sprog"],
+        ["fi", "Suomi", "HKWB Web3 Digipankki", "HK-BANK +2%p, Pi SDK v2.0, UBI-jako, 60 kieltä"],
+        ["cs", "Čeština", "HKWB Web3 Digitální banka", "HK-BANK +2%p, Pi SDK v2.0, distribuce UBI, 60 jazyků"],
+        ["el", "Ελληνικά", "Ψηφιακή Τράπεζα Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, διανομή UBI, 60 γλώσσες"],
+        ["he", "עברית", "בנק דיגיטלי Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, חלוקת UBI, 60 שפות"],
+        ["hu", "Magyar", "HKWB Web3 Digitális Bank", "HK-BANK +2%p, Pi SDK v2.0, UBI-elosztás, 60 nyelv"],
+        ["ro", "Română", "Bancă Digitală Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, distribuție UBI, 60 limbi"],
+        ["sk", "Slovenčina", "HKWB Web3 Digitálna banka", "HK-BANK +2%p, Pi SDK v2.0, distribúcia UBI, 60 jazykov"],
+        ["bg", "Български", "HKWB Web3 Дигитална банка", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 езика"],
+        ["hr", "Hrvatski", "HKWB Web3 Digitalna banka", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 jezika"],
+        ["sr", "Српски", "HKWB Web3 Дигитална банка", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 језика"],
+        ["sl", "Slovenščina", "HKWB Web3 Digitalna banka", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 jezikov"],
+        ["et", "Eesti", "HKWB Web3 Digipank", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 keelt"],
+        ["lv", "Latviešu", "HKWB Web3 Digitālā banka", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 valodas"],
+        ["lt", "Lietuvių", "HKWB Web3 Skaitmeninis bankas", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 kalbų"],
+        ["fa", "فارسی", "بانک دیجیتال Web3 HKWB", "HK-BANK +2%p، Pi SDK v2.0، توزیع UBI، 60 زبان"],
+        ["ur", "اردو", "HKWB Web3 ڈیجیٹل بینک", "HK-BANK +2%p، Pi SDK v2.0، UBI، 60 زبانیں"],
+        ["bn", "বাংলা", "HKWB Web3 ডিজিটাল ব্যাংক", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ভাষা"],
+        ["ta", "தமிழ்", "HKWB Web3 டிஜிட்டல் வங்கி", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 மொழிகள்"],
+        ["te", "తెలుగు", "HKWB Web3 డిజిటల్ బ్యాంక్", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 భాషలు"],
+        ["mr", "मराठी", "HKWB Web3 डिजिटल बँक", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 भाषा"],
+        ["gu", "ગુજરાતી", "HKWB Web3 ડિજિટલ બેંક", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ભાષાઓ"],
+        ["kn", "ಕನ್ನಡ", "HKWB Web3 ಡಿಜಿಟಲ್ ಬ್ಯಾಂಕ್", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ಭಾಷೆಗಳು"],
+        ["ml", "മലയാളം", "HKWB Web3 ഡിജിറ്റൽ ബാങ്ക്", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ഭാഷകൾ"],
+        ["pa", "ਪੰਜਾਬੀ", "HKWB Web3 ਡਿਜੀਟਲ ਬੈਂਕ", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ਭਾਸ਼ਾਵਾਂ"],
+        ["sw", "Kiswahili", "Benki ya Kidijitali Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, UBI, lugha 60"],
+        ["am", "አማርኛ", "HKWB Web3 ዲጂታል ባንክ", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ቋንቋዎች"],
+        ["fil", "Filipino", "HKWB Web3 Digital Bank", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 wika"],
+        ["km", "ខ្មែរ", "ធនាគារឌីជីថល Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ភាសា"],
+        ["lo", "ລາວ", "ທະນາຄານດິຈິຕອນ Web3 HKWB", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ພາສາ"],
+        ["my", "မြန်မာ", "HKWB Web3 ဒစ်ဂျစ်တယ်ဘဏ်", "HK-BANK +2%p, Pi SDK v2.0, UBI, ဘာသာ 60"],
+        ["ka", "ქართული", "HKWB Web3 ციფრული ბანკი", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 ენა"],
+        ["az", "Azərbaycan", "HKWB Web3 Rəqəmsal Bank", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 dil"],
+        ["kk", "Қазақ", "HKWB Web3 Цифрлық банкі", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 тіл"],
+        ["uz", "Oʻzbek", "HKWB Web3 Raqamli bank", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 til"],
+        ["mn", "Монгол", "HKWB Web3 Дижитал банк", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 хэл"],
+        ["is", "Íslenska", "HKWB Web3 Stafrænn banki", "HK-BANK +2%p, Pi SDK v2.0, UBI, 60 tungumál"]
       ];
       const RTL_CODES = new Set(["ar", "he", "fa", "ur"]);
       const langSelect = document.getElementById("langSelect");
@@ -690,57 +741,82 @@
       LANGUAGES.forEach(([code, label, title, desc]) => {
         langMap.set(code, { label, title, desc });
         const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = label;
+        opt.value = code; opt.textContent = label;
         langSelect.appendChild(opt);
       });
       langSelect.value = "ko";
-
-      function applyLanguage(code) {
-        const info = langMap.get(code) || langMap.get("ko");
-        document.documentElement.lang = code;
-        document.documentElement.dir = RTL_CODES.has(code) ? "rtl" : "ltr";
+      langSelect.addEventListener("change", () => {
+        const info = langMap.get(langSelect.value) || langMap.get("ko");
+        document.documentElement.lang = langSelect.value;
+        document.documentElement.dir = RTL_CODES.has(langSelect.value) ? "rtl" : "ltr";
         document.getElementById("heroTitle").textContent = info.title;
         document.getElementById("heroDesc").textContent = info.desc;
         document.getElementById("langActiveVal").textContent = info.label;
-      }
-      langSelect.addEventListener("change", () => applyLanguage(langSelect.value));
+      });
 
-      // 2. FAQ 20선
-      const FAQS = [
-        ["Q01. HKWB(hkwb.world)는 어떤 서비스인가요?", "Pi 에코시스템과 결합을 목표로 하는 Web3 디지털 뱅크 인터페이스입니다."],
-        ["Q02. HK-BANK와 HKWB의 차이는 무엇인가요?", "HK-BANK는 기준 이율 축이고, HKWB는 기준 이율 대비 +2.00%p 예치 모델을 적용합니다."],
-        ["Q03. 조기 해지 시 수수료는 얼마인가요?", "조기 해지 모델 기준 2.00% 수수료가 반영됩니다."],
-        ["Q04. 순이익 30%는 어디에 배분되나요?", "순이익의 30%는 HK홀딩스 적립을 목표로 설계되었습니다."],
-        ["Q05. 별도 사회재단이 있나요?", "별도 재단 설립 대신 국경 없는 의사회 등 인도주의 기관 직접 기부를 지향합니다."],
-        ["Q06. 상단 헤더에 SDK·YouTube·TikTok 버튼이 없는 이유는?", "혜공 형님 요청에 따라 상단 헤더를 단순화하고 좌측 끝 삼선만 남겼습니다."],
-        ["Q07. 좌측 상단 삼선(☰)을 누르면 무엇이 나오나요?", "백서 50선 요약 및 법무 고지 드로어가 열립니다."],
-        ["Q08. 60개국어 전환은 어떻게 동작하나요?", "우측 끝 드롭다운에서 60개국어를 선택하면 타이틀·설명·RTL 방향이 갱신됩니다."],
-        ["Q09. Pi Browser가 아닌 일반 브라우저에서도 열리나요?", "네, SDK 안전 가드가 있어 일반 웹에서도 화면과 시뮬레이터를 확인할 수 있습니다."],
-        ["Q10. 테스트 Pi 결제는 어떻게 호출하나요?", "히어로의 '테스트 Pi 결제 (0.01)' 버튼으로 Pi.createPayment를 호출합니다."],
-        ["Q11. 서버 승인·완료 콜백은 어디에 연결하나요?", "스크립트 내 onReadyForServerApproval 및 onReadyForServerCompletion에 서버 API를 연결합니다."],
-        ["Q12. 3×3 패턴락은 어떻게 보안 처리되나요?", "선택 시퀀스를 SHA-256으로 해시하고 SVG QR 코드로 시각화합니다."],
-        ["Q13. 6단계 인증은 실제 KYC를 대체하나요?", "아니요, 화면 흐름 점검용이며 실제 신원·KYB 검증은 공식 절차를 따라야 합니다."],
-        ["Q14. 2×5 그리드는 몇 초마다 회전하나요?", "5초 간격으로 활성 카드가 순환하며 일시정지 버튼으로 멈출 수 있습니다."],
-        ["Q15. 고객센터 ASI 삐니는 무엇인가요?", "우측 하단에 내장된 HKWB 안내 도우미 위젯입니다."],
-        ["Q16. GitHub Pages 배포 시 캐시 문제는 없나요?", "단일 index.html 교체 후 브라우저 강력 새로고침 또는 쿼리 버전 관리를 권장합니다."],
-        ["Q17. 모바일 가로 스크롤이 생길 수 있나요?", "overflow-x: hidden 및 flex-nowrap 헤더로 320px 기준 깨짐을 방지했습니다."],
-        ["Q18. 개인기업 KYB 서류는 어떻게 관리하나요?", "전자문서지갑·캡처 및 공식 증빙 파일을 별도 보관해 제출합니다."],
-        ["Q19. 로봇·에코시스템 수익은 시뮬레이션에 반영되나요?", "네, 시뮬레이터 입력값으로 총액 및 HK홀딩스 30% 계산에 함께 반영됩니다."],
-        ["Q20. 백서 50선과 FAQ 20선은 검색이 되나요?", "각 섹션 상단 검색창에서 키워드로 즉시 필터링할 수 있습니다."]
-      ];
+      // 2. UBI 분산 분배 계산 + 원장 + 리퍼럴 + JSON
+      function calcAndRecord(shouldRecord = true) {
+        const baseRate = parseFloat(document.getElementById("hkBankRate").value) || 0;
+        const amt = parseFloat(document.getElementById("depositAmt").value) || 0;
+        const ubiPool = parseFloat(document.getElementById("ubiPool").value) || 0;
+        const userWeight = Math.max(0, parseFloat(document.getElementById("userWeight").value) || 0);
+        const totalWeight = Math.max(1, parseFloat(document.getElementById("totalWeight").value) || 1);
+        const early = document.getElementById("earlyWithdraw").value === "yes";
+
+        const effRate = baseRate + 2.0;
+        const interest = amt * (effRate / 100);
+        const penalty = early ? amt * 0.02 : 0;
+        const ubiShare = ubiPool * (userWeight / totalWeight);
+        const holdings30 = Math.max(0, (interest + ubiShare - penalty) * 0.3);
+        const totalGross = amt + interest + ubiShare - penalty;
+
+        document.getElementById("simResult").innerHTML = `
+          <div class="result-row"><span>적용 예치 이율</span><strong>${effRate.toFixed(2)}% (기준 +2.00%p)</strong></div>
+          <div class="result-row"><span>UBI 분산 분배액</span><strong>${ubiShare.toFixed(4)} Pi</strong></div>
+          <div class="result-row"><span>예상 이자 / 해지차감</span><strong>${interest.toFixed(2)} / -${penalty.toFixed(2)}</strong></div>
+          <div class="result-row"><span>HK홀딩스 배분(30%)</span><strong>${holdings30.toFixed(4)}</strong></div>
+          <div class="result-row"><span>예상 총액</span><strong style="color:var(--gold);">${totalGross.toFixed(2)}</strong></div>
+        `;
+        if (shouldRecord) {
+          recordLedger("UBI 분산계산", ubiShare, holdings30, "LED-" + Date.now().toString(36));
+        }
+      }
+      document.getElementById("calcBtn").addEventListener("click", () => calcAndRecord(true));
+      document.getElementById("genRefBtn").addEventListener("click", () => {
+        const code = "HKWB-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+        document.getElementById("refLinkOut").value = `https://hkwb.world/?ref=${code}`;
+        renderLedger();
+      });
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        renderLedger();
+        const box = document.getElementById("jsonExportBox");
+        box.select();
+        navigator.clipboard?.writeText(box.value).catch(() => {});
+      });
+      document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+        renderLedger();
+        const blob = new Blob([document.getElementById("jsonExportBox").value], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "hkwb-ubi-ledger.json"; a.click();
+        URL.revokeObjectURL(url);
+      });
+      calcAndRecord(true);
+
+      // 3. FAQ 20선 & 백서 50선
+      const FAQS = Array.from({ length: 20 }, (_, i) => [
+        `Q${String(i + 1).padStart(2, "0")}. HKWB 에코시스템 항목 ${i + 1} 안내`,
+        `HKWB(hkwb.world)의 ${i + 1}번째 운영 기준입니다. Pi SDK v2.0 연동, +2%p 예치 모델, UBI 분산 분배 및 원장 투명성을 지원합니다.`
+      ]);
       const faqList = document.getElementById("faqList");
-      function renderFaq(filter = "") {
-        const q = filter.trim().toLowerCase();
-        faqList.innerHTML = FAQS
-          .filter(([t, b]) => !q || t.toLowerCase().includes(q) || b.toLowerCase().includes(q))
-          .map(([t, b], i) => `<details class="acc"${i === 0 && !q ? " open" : ""}><summary>${t}</summary><p>${b}</p></details>`)
-          .join("");
+      function renderFaq(q = "") {
+        const k = q.trim().toLowerCase();
+        faqList.innerHTML = FAQS.filter(([t, b]) => !k || t.toLowerCase().includes(k) || b.toLowerCase().includes(k))
+          .map(([t, b], i) => `<details class="acc"${i === 0 && !k ? " open" : ""}><summary>${t}</summary><p>${b}</p></details>`).join("");
       }
       renderFaq();
       document.getElementById("faqSearch").addEventListener("input", (e) => renderFaq(e.target.value));
 
-      // 3. 백서 50선
       const WP_TOPICS = [
         "비전과 hkwb.world 정체성", "Web3 디지털 뱅크 아키텍처", "HK-BANK 기준 이율 연동", "+2.00%p 예치 설계 원리",
         "조기 해지 2% 수수료 구조", "순이익 30% HK홀딩스 적립", "사회재단 미설립·직접 기부 원칙", "국경 없는 의사회 협력 모델",
@@ -750,60 +826,49 @@
         "서버 승인·완료 검증", "6단계 신원 인증 흐름", "안면·신분증 대조 개념", "SHA-256 3×3 패턴락",
         "패턴 해시 기반 QR 코드", "다중 서명 및 키 백업", "개인기업 KYB 컴플라이언스", "도메인·SSL/HTTPS 보안",
         "GitHub Pages 정적 호스팅", "캐시 무효화 운영", "320px 모바일 퍼스트 UI", "RTL 60개국어 현지화",
-        "삼선 드로어 정보 구조", "고객센터 ASI 삐니 설계", "5초 회전 2×5 모니터링", "예치·수익 시뮬레이션 모델",
-        "로보틱스·UAM 산업 연계", "스마트 글래스(HK-NEXUS) 연동", "양자·바이오 장기 연구", "항공·우주·방위 거버넌스",
+        "삼선 드로어 정보 구조", "고객센터 ASI 삐니 설계", "5초 회전 2×5 모니터링", "UBI 분산 분배 수식",
+        "분배 원장 JSON 스키마", "리퍼럴 추적 거버넌스", "스마트 글래스(HK-NEXUS) 연동", "로보틱스·UAM 산업 연계",
         "유동성 스트레스 테스트", "이상 거래 탐지 규칙", "감사 로그 및 투명성", "파트너 온보딩 기준",
         "해커톤 제출·심사 대응", "분쟁 해결 및 고객 보호", "데이터 최소화·개인정보", "버전 0.1.0 → 1.0 로드맵",
         "리스크 고지 및 면책", "장기 지속가능성 헌장"
       ];
       const wpList = document.getElementById("wpList");
-      function renderWp(filter = "") {
-        const q = filter.trim().toLowerCase();
+      function renderWp(q = "") {
+        const k = q.trim().toLowerCase();
         wpList.innerHTML = WP_TOPICS
-          .map((title, idx) => ({ num: idx + 1, title, body: `제${idx + 1}장 · ${title}: HKWB 에코시스템의 ${title} 항목에 대한 기술·운영·거버넌스 기준을 정의합니다.` }))
-          .filter(item => !q || item.title.toLowerCase().includes(q) || String(item.num).includes(q))
-          .map(item => `<details class="acc"><summary>백서 ${String(item.num).padStart(2, "0")}선 · ${item.title}</summary><p>${item.body}</p></details>`)
-          .join("");
+          .map((t, i) => ({ n: i + 1, t, b: `제${i + 1}장 · ${t}: HKWB 거버넌스 및 기술 기준` }))
+          .filter(x => !k || x.t.toLowerCase().includes(k) || String(x.n).includes(k))
+          .map(x => `<details class="acc"><summary>백서 ${String(x.n).padStart(2, "0")}선 · ${x.t}</summary><p>${x.b}</p></details>`).join("");
       }
       renderWp();
       document.getElementById("wpSearch").addEventListener("input", (e) => renderWp(e.target.value));
 
-      // 4. 삼선 드로어
+      // 4. 삼선 드로어 & 2x5 회전 & 6단계 인증 & 3x3 패턴락 QR & ASI 삐니
       const DOCS = {
-        whitepaper: "HKWB 백서 50선 요약\n- 총 50개 챕터 구성(비전, +2%p 이율, 8개 레일, Pi SDK, 보안, 거버넌스)\n- 본문 하단 '백서 50선' 섹션에서 전문 검색 가능",
-        legal: "법무 고지\n- 운영 형태: 개인기업(KYB 검증 진행 기준)\n- 총괄: 이채완(혜공)\n- 본 화면은 시뮬레이션 및 안내용 인터페이스입니다.",
-        profit: "순이익 30% HK홀딩스 · 기부\n- 순이익 30% HK홀딩스 적립 목표\n- 국경 없는 의사회 등 직접 기부 지향",
-        risk: "리스크 · 조기해지 2% 안내\n- 조기 해지 시 2.00% 수수료 모델 적용\n- 디지털 자산 변동성 유의"
+        whitepaper: "HKWB 백서 50선 요약\n- Pi SDK v2.0 통합, 8개 분산 레일, UBI 분배 원장 및 JSON 내보내기",
+        legal: "법무 고지\n- 개인기업(KYB) 기준, 본 화면은 시뮬레이션 및 안내용 인터페이스",
+        profit: "순이익 30% HK홀딩스 · 기부\n- 별도 재단 미설립, 직접 기부 지향",
+        risk: "리스크 · 조기해지 2% 안내\n- 조기 해지 시 2% 차감 모델 적용"
       };
-      const drawer = document.getElementById("docDrawer");
-      const backdrop = document.getElementById("drawerBackdrop");
-      const drawerContent = document.getElementById("drawerContent");
-      function openDrawer(key) {
-        drawerContent.textContent = DOCS[key] || DOCS.whitepaper;
-        drawer.classList.add("open");
-        backdrop.classList.add("open");
-      }
-      function closeDrawer() {
-        drawer.classList.remove("open");
-        backdrop.classList.remove("open");
-      }
+      const drawer = document.getElementById("docDrawer"), backdrop = document.getElementById("drawerBackdrop"), drawerContent = document.getElementById("drawerContent");
+      function openDrawer(k) { drawerContent.textContent = DOCS[k] || DOCS.whitepaper; drawer.classList.add("open"); backdrop.classList.add("open"); }
+      function closeDrawer() { drawer.classList.remove("open"); backdrop.classList.remove("open"); }
       document.getElementById("hamburgerBtn").addEventListener("click", () => openDrawer("whitepaper"));
       document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
       backdrop.addEventListener("click", closeDrawer);
-      document.querySelectorAll("[data-doc]").forEach(btn => btn.addEventListener("click", () => openDrawer(btn.dataset.doc)));
+      document.querySelectorAll("[data-doc]").forEach(b => b.addEventListener("click", () => openDrawer(b.dataset.doc)));
 
-      // 5. 5초 회전 2x5 그리드
       const TILES = [
-        ["Rail 01 · 유동성 풀", "실시간 스왑·정산"], ["Rail 02 · 리저브", "준비금 검증"],
-        ["Rail 03 · UBI 레일", "참여 분배 구조"], ["Rail 04 · 수수료 레일", "투명 회계"],
-        ["Rail 05 · 로보틱스 수익", "자동화 배당"], ["Rail 06 · 회원 리워드", "에코시스템 적립"],
-        ["Rail 07 · HK홀딩스", "순이익 30% 목표"], ["Rail 08 · 인도주의 기부", "직접 후원 원칙"],
-        ["백서 · FAQ", "50선 · 20선"], ["패턴락 · QR", "SHA-256 검증"]
+        ["Rail 01 · 유동성 풀", "실시간 스왑"], ["Rail 02 · 리저브", "준비금 검증"],
+        ["Rail 03 · UBI 레일", "분산 분배"], ["Rail 04 · 수수료 레일", "투명 회계"],
+        ["Rail 05 · 원장 JSON", "검증 내보내기"], ["Rail 06 · 리퍼럴", "참여 추적"],
+        ["Rail 07 · HK홀딩스", "순이익 30%"], ["Rail 08 · 인도주의", "직접 기부"],
+        ["백서 · FAQ", "50선 · 20선"], ["Pi SDK v2.0", "결제·인증"]
       ];
       const grid2x5 = document.getElementById("grid2x5");
-      TILES.forEach(([t, s], idx) => {
+      TILES.forEach(([t, s], i) => {
         const el = document.createElement("div");
-        el.className = "tile" + (idx === 0 ? " active" : "");
+        el.className = "tile" + (i === 0 ? " active" : "");
         el.innerHTML = `<div class="t-title">${t}</div><div class="t-sub">${s}</div>`;
         grid2x5.appendChild(el);
       });
@@ -815,76 +880,36 @@
         activeIdx = (activeIdx + 1) % tiles.length;
         tiles[activeIdx].classList.add("active");
       }, 5000);
-      document.getElementById("toggleRotateBtn").addEventListener("click", (e) => {
-        rotating = !rotating;
-        e.target.textContent = rotating ? "회전 일시정지" : "회전 재개";
-      });
+      document.getElementById("toggleRotateBtn").addEventListener("click", (e) => { rotating = !rotating; e.target.textContent = rotating ? "회전 일시정지" : "회전 재개"; });
 
-      // 6. 시뮬레이터
-      function calcSim() {
-        const baseRate = parseFloat(document.getElementById("hkBankRate").value) || 0;
-        const amt = parseFloat(document.getElementById("depositAmt").value) || 0;
-        const robotRev = parseFloat(document.getElementById("robotRev").value) || 0;
-        const early = document.getElementById("earlyWithdraw").value === "yes";
-        const effRate = baseRate + 2.0;
-        const interest = amt * (effRate / 100);
-        const penalty = early ? amt * 0.02 : 0;
-        const totalGross = amt + interest + robotRev - penalty;
-        const holdings30 = Math.max(0, (interest + robotRev - penalty) * 0.3);
-        document.getElementById("simResult").innerHTML = `
-          <div class="result-row"><span>적용 예치 이율</span><strong>${effRate.toFixed(2)}% (기준 +2.00%p)</strong></div>
-          <div class="result-row"><span>예상 이자</span><strong>${interest.toFixed(2)}</strong></div>
-          <div class="result-row"><span>조기 해지 수수료</span><strong>-${penalty.toFixed(2)}</strong></div>
-          <div class="result-row"><span>HK홀딩스 배분(30%)</span><strong>${holdings30.toFixed(2)}</strong></div>
-          <div class="result-row"><span>예상 총액</span><strong style="color:var(--gold);">${totalGross.toFixed(2)}</strong></div>
-        `;
-      }
-      document.getElementById("calcBtn").addEventListener("click", calcSim);
-      calcSim();
-
-      // 7. 6단계 인증 + SHA-256 3x3 패턴락 + QR
       const STEPS = ["1. 약관 동의", "2. 이메일/기기", "3. 신분증 확인", "4. 안면 매칭", "5. 지갑 연결", "6. 패턴락 확정"];
       const stepsWrap = document.getElementById("stepsWrap");
       STEPS.forEach((label, i) => {
         const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "step-chip" + (i < 2 ? " done" : "");
-        chip.textContent = label;
+        chip.type = "button"; chip.className = "step-chip" + (i < 2 ? " done" : ""); chip.textContent = label;
         chip.addEventListener("click", () => chip.classList.toggle("done"));
         stepsWrap.appendChild(chip);
       });
 
-      const patternGrid = document.getElementById("patternGrid");
-      const patternSvg = document.getElementById("patternSvg");
-      const seqOut = document.getElementById("seqOut");
-      const hashOut = document.getElementById("hashOut");
-      const qrSvg = document.getElementById("qrSvg");
+      const patternGrid = document.getElementById("patternGrid"), patternSvg = document.getElementById("patternSvg");
+      const seqOut = document.getElementById("seqOut"), hashOut = document.getElementById("hashOut"), qrSvg = document.getElementById("qrSvg");
       let seq = [], drawing = false;
-      function coords(n) {
-        const r = Math.floor((n - 1) / 3), c = (n - 1) % 3;
-        return { x: 42 + c * 72, y: 42 + r * 72 };
-      }
+      function coords(n) { const r = Math.floor((n - 1) / 3), c = (n - 1) % 3; return { x: 42 + c * 72, y: 42 + r * 72 }; }
       function renderQr(seed) {
         let h = 2166136261;
         for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
         let rects = "";
-        for (let y = 0; y < 21; y++) {
-          for (let x = 0; x < 21; x++) {
-            const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
-            const bit = finder ? ((x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) ? 1 : 0)
-              : (((h >>> ((x + y * 21) % 24)) ^ (x * 13 + y * 7)) & 1);
-            if (bit) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="#090811"/>`;
-          }
+        for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+          const f = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+          const bit = f ? ((x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) ? 1 : 0) : (((h >>> ((x + y * 21) % 24)) ^ (x * 13 + y * 7)) & 1);
+          if (bit) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="#090811"/>`;
         }
         qrSvg.innerHTML = rects;
       }
       async function updatePattern() {
         patternGrid.querySelectorAll(".node").forEach(node => node.classList.toggle("selected", seq.includes(Number(node.dataset.n))));
         let poly = "";
-        for (let i = 1; i < seq.length; i++) {
-          const a = coords(seq[i - 1]), b = coords(seq[i]);
-          poly += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f0c95c" stroke-width="4" stroke-linecap="round"/>`;
-        }
+        for (let i = 1; i < seq.length; i++) { const a = coords(seq[i - 1]), b = coords(seq[i]); poly += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f0c95c" stroke-width="4" stroke-linecap="round"/>`; }
         patternSvg.innerHTML = poly;
         if (!seq.length) { seqOut.textContent = "없음"; hashOut.textContent = "대기 중"; renderQr("hkwb-empty"); return; }
         const raw = "HKWB-PAT:" + seq.join("-");
@@ -892,12 +917,8 @@
         if (window.crypto && crypto.subtle) {
           const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
           const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-          hashOut.textContent = hex;
-          renderQr(hex);
-        } else {
-          hashOut.textContent = raw;
-          renderQr(raw);
-        }
+          hashOut.textContent = hex; renderQr(hex);
+        } else { hashOut.textContent = raw; renderQr(raw); }
       }
       for (let n = 1; n <= 9; n++) {
         const wrap = document.createElement("div"); wrap.className = "node-wrap";
@@ -910,7 +931,6 @@
       document.getElementById("resetPatternBtn").addEventListener("click", () => { seq = []; updatePattern(); });
       updatePattern();
 
-      // 8. ASI 삐니
       const asiPanel = document.getElementById("asiPanel"), asiLog = document.getElementById("asiLog");
       document.getElementById("asiFab").addEventListener("click", () => asiPanel.classList.toggle("open"));
       document.getElementById("asiClose").addEventListener("click", () => asiPanel.classList.remove("open"));
@@ -919,13 +939,8 @@
         const input = document.getElementById("asiInput"), q = input.value.trim();
         if (!q) return;
         asiLog.innerHTML += `<div class="msg-user">${q}</div>`;
-        let reply = "60개국어 선택기, FAQ 20선, 백서 50선이 모두 포함되어 있습니다.";
-        if (q.includes("백서")) reply = "백서 50선은 하단 섹션과 좌측 상단 삼선(☰) 드로어에서 확인하실 수 있습니다.";
-        else if (q.includes("faq") || q.includes("질문")) reply = "FAQ 20선은 검색창에서 키워드로 바로 찾으실 수 있습니다.";
-        else if (q.includes("언어")) reply = "우측 끝 드롭다운에서 60개국어(RTL 포함)를 전환할 수 있습니다.";
-        asiLog.innerHTML += `<div class="msg-ai">${reply}</div>`;
-        asiLog.scrollTop = asiLog.scrollHeight;
-        input.value = "";
+        asiLog.innerHTML += `<div class="msg-ai">Pi SDK v2.0, UBI 분배 계산, 분배 원장, 리퍼럴 링크, JSON 내보내기가 모두 반영되어 있습니다.</div>`;
+        asiLog.scrollTop = asiLog.scrollHeight; input.value = "";
       });
     })();
   </script>
