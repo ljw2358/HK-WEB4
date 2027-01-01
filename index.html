@@ -1,760 +1,775 @@
 <!DOCTYPE html>
-<html lang="ko" dir="ltr">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HK-WEB3 | 기본소득(UBI) 및 수익 분배 안내판</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>HKWB - UBI 분배 및 원장 관리</title>
+  <!-- Pi Network SDK v2.0 -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
-      --bg-dark: #0c0818;
-      --bg-card: #17102e;
-      --bg-input: #0e091f;
-      --accent-purple: #8b5cf6;
-      --accent-gold: #f5c451;
-      --accent-glow: rgba(139, 92, 246, 0.35);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-color: rgba(139, 92, 246, 0.3);
+      --bg-dark: #0b0d17;
+      --bg-panel: #151828;
+      --bg-input: #0e101c;
+      --border: #2a2f4a;
+      --gold: #f5c542;
+      --gold-dark: #c99a1e;
+      --purple: #8b5cf6;
+      --purple-light: #a78bfa;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --danger: #ef4444;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at top right, #2b105e, var(--bg-dark) 55%);
+      background-color: var(--bg-dark);
       color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
+      line-height: 1.5;
+      padding: 0 12px 60px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ===== 상단 삼선 헤더 (320px 소형 화면 깨짐 방지) ===== */
-    header {
+    /* ★ 최상단 유틸리티 바: 왼쪽 끝 '백서' / 오른쪽 끝 '한국어' ★ */
+    .top-utility-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 4px;
+      border-bottom: 1px solid rgba(245, 197, 66, 0.2);
       position: sticky;
       top: 0;
+      background: rgba(11, 13, 23, 0.95);
+      backdrop-filter: blur(8px);
       z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 10px 12px;
-      background: rgba(12, 8, 24, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-color);
-      width: 100%;
     }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .hamburger-btn {
-      background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      font-size: 18px;
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .nav-pill {
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: 11.5px;
+    .btn-whitepaper {
+      background: rgba(245, 197, 66, 0.12);
+      color: var(--gold);
+      border: 1px solid var(--gold-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
       font-weight: 700;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(139, 92, 246, 0.22);
-      white-space: nowrap;
-      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.2s;
     }
 
-    .brand {
-      font-size: 15px;
-      font-weight: 800;
-      background: linear-gradient(90deg, #c084fc, var(--accent-gold));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
-      flex-shrink: 0;
+    .btn-whitepaper:hover {
+      background: var(--gold);
+      color: #11131f;
     }
 
     .lang-select {
-      background: var(--bg-card);
+      background: #1a1d33;
       color: var(--text-main);
-      border: 1px solid var(--border-color);
-      padding: 6px 8px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-      max-width: 116px;
-    }
-
-    @media (max-width: 420px) {
-      .brand { display: none; }
-      .nav-pill { font-size: 11px; padding: 5px 7px; }
-      .lang-select { max-width: 98px; font-size: 11.5px; }
-    }
-
-    /* ===== 삼선 서랍 메뉴 ===== */
-    .drawer-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 200;
-      display: none;
-    }
-    .drawer-overlay.active { display: block; }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: -300px;
-      width: 280px;
-      max-width: 85vw;
-      height: 100%;
-      background: #140d29;
-      border-right: 1px solid var(--border-color);
-      padding: 20px 16px;
-      z-index: 201;
-      transition: left 0.25s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-    }
-    html[dir="rtl"] .drawer {
-      left: auto;
-      right: -300px;
-      border-right: none;
-      border-left: 1px solid var(--border-color);
-      transition: right 0.25s ease;
-    }
-    .drawer.active { left: 0; }
-    html[dir="rtl"] .drawer.active { left: auto; right: 0; }
-
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-      font-weight: 700;
-      font-size: 17px;
-      color: var(--accent-gold);
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 22px;
-      cursor: pointer;
-    }
-
-    .drawer-nav a {
-      display: block;
-      color: var(--text-main);
-      text-decoration: none;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    /* ===== 본문 ===== */
-    main {
-      flex: 1;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 20px 14px 40px;
-    }
-
-    .hero {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    .hero-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-gold);
-      background: rgba(245, 196, 81, 0.12);
-      border: 1px solid rgba(245, 196, 81, 0.35);
-      padding: 4px 10px;
+      border: 1px solid var(--purple);
+      padding: 6px 12px;
       border-radius: 999px;
-      margin-bottom: 8px;
-    }
-    .hero h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; line-height: 1.3; }
-    .hero p { color: var(--text-muted); font-size: 13.5px; line-height: 1.55; }
-
-    .panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
     }
 
-    .panel-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      color: var(--accent-gold);
+    .container {
+      max-width: 960px;
+      margin: 14px auto 0;
+    }
+
+    /* 메인 헤더 */
+    header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
+      padding: 18px 20px;
+      background: linear-gradient(135deg, #1a1d33 0%, #121424 100%);
+      border: 1px solid var(--gold-dark);
+      border-radius: 16px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
-    }
-
-    .grid-2x2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    @media (max-width: 520px) {
-      .grid-2x2 { gap: 10px; }
-      .stat-value { font-size: 18px !important; }
-      .panel { padding: 14px; }
+    .brand h1 {
+      font-size: 1.32rem;
+      color: var(--gold);
+      letter-spacing: 0.3px;
     }
 
-    .input-group label {
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .wallet-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid var(--purple);
+      color: var(--purple-light);
+    }
+
+    /* 공통 패널 */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 입력 그리드 */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group label {
       display: block;
-      font-size: 12px;
+      font-size: 0.82rem;
       color: var(--text-muted);
       margin-bottom: 6px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .input-group input {
+    .form-group input {
       width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 10px 11px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.94rem;
       outline: none;
     }
 
-    .input-group input:focus {
-      border-color: var(--accent-purple);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+    .form-group input:focus {
+      border-color: var(--gold);
     }
 
-    .ledger-status-box {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 10px;
-      padding: 10px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #6ee7b7;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      height: 41px;
-    }
-
-    .pi-btn {
-      background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
-      color: #fff;
-      border: 1px solid rgba(245, 196, 81, 0.45);
-      border-radius: 9px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+    /* ★ 2×2 격자 결과 카드 레이아웃 ★ */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, auto);
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .stat-card {
-      background: linear-gradient(145deg, #211640, #150d2b);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 16px 14px;
-      min-width: 0;
+      background: linear-gradient(145deg, #1b1f36, #141729);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
     }
-    .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
-    .stat-value { font-size: 22px; font-weight: 800; color: #ffffff; margin-bottom: 4px; word-break: break-word; }
-    .stat-value.highlight { color: var(--accent-gold); }
-    .stat-desc { font-size: 11.5px; color: #c4b5fd; }
 
-    /* ===== 원장(장부) 표 ===== */
-    .ledger-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table.ledger-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 480px; }
-    table.ledger-table th, table.ledger-table td {
-      padding: 10px;
-      border-bottom: 1px solid rgba(139, 92, 246, 0.18);
-      text-align: left;
+    .stat-card.highlight-gold {
+      border-color: var(--gold-dark);
     }
-    html[dir="rtl"] table.ledger-table th, html[dir="rtl"] table.ledger-table td { text-align: right; }
-    table.ledger-table th { color: var(--accent-gold); font-weight: 700; background: rgba(255, 255, 255, 0.03); }
-    .badge-ok {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
+
+    .stat-card.highlight-purple {
+      border-color: var(--purple);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--gold);
+      word-break: break-all;
+    }
+
+    .stat-card.highlight-purple .stat-value {
+      color: var(--purple-light);
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* 5대 실행 버튼 그리드 */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .btn-full {
+      grid-column: span 2;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.9rem;
       font-weight: 700;
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
+      transition: opacity 0.2s, transform 0.1s;
     }
 
-    /* ===== 양파 까듯 펼치는 아코디언 ===== */
-    details.onion-box {
-      background: rgba(12, 8, 24, 0.72);
-      border: 1px solid var(--border-color);
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #11131f;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--purple), #6d28d9);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--gold-dark);
+      color: var(--gold);
+    }
+
+    .btn-dark {
+      background: #232842;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    /* 원장 테이블 */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--gold);
+      background: #101322;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 20px;
+    }
+
+    /* 접이식 백서 / FAQ 아코디언 */
+    .accordion-item {
+      border: 1px solid var(--border);
       border-radius: 12px;
       margin-bottom: 10px;
       overflow: hidden;
+      background: #101322;
     }
-    details.onion-box > summary {
-      padding: 14px 16px;
-      font-weight: 800;
-      font-size: 14.5px;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--accent-gold);
-      background: rgba(139, 92, 246, 0.09);
-    }
-    details.onion-box > summary::-webkit-details-marker { display: none; }
-    details.onion-box > summary::after { content: '열기 +'; font-size: 12px; color: #e9d5ff; }
-    details.onion-box[open] > summary::after { content: '닫기 −'; }
 
-    .onion-inner { padding: 12px 14px; }
-
-    details.acc-item {
-      background: rgba(23, 16, 46, 0.75);
-      border: 1px solid rgba(139, 92, 246, 0.22);
-      border-radius: 10px;
-      margin-bottom: 8px;
-      overflow: hidden;
-    }
-    details.acc-item summary {
-      padding: 12px 14px;
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .accordion-header {
+      width: 100%;
+      background: transparent;
       color: var(--text-main);
-    }
-    details.acc-item summary::-webkit-details-marker { display: none; }
-    details.acc-item summary::after { content: '+'; color: var(--accent-gold); font-size: 17px; }
-    details.acc-item[open] summary::after { content: '−'; }
-    .acc-body {
-      padding: 10px 14px 13px;
-      font-size: 13px;
-      line-height: 1.65;
-      color: #cbd5e1;
-      border-top: 1px solid rgba(139, 92, 246, 0.16);
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 0;
     }
 
-    /* ===== 하단 유튜브 · 틱톡 ===== */
-    footer {
-      border-top: 1px solid var(--border-color);
-      background: rgba(12, 8, 24, 0.94);
-      padding: 22px 16px;
-      text-align: center;
+    .accordion-header span.arrow {
+      color: var(--gold);
+      font-size: 0.8rem;
     }
-    .footer-socials { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .social-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px;
-      border-radius: 999px; font-size: 13.5px; font-weight: 700; text-decoration: none;
-      color: #fff; background: var(--bg-card); border: 1px solid var(--border-color);
+
+    .accordion-content {
+      display: none;
+      padding: 0 16px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      border-top: 1px solid rgba(42, 47, 74, 0.5);
     }
-    .social-btn.youtube:hover { background: rgba(239, 68, 68, 0.24); border-color: #ef4444; }
-    .social-btn.tiktok:hover { background: rgba(236, 72, 153, 0.24); border-color: #ec4899; }
-    .copyright { font-size: 12px; color: #64748b; }
+
+    .accordion-item.open .accordion-content {
+      display: block;
+      padding-top: 12px;
+    }
+
+    /* 알림 토스트 */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f243d;
+      color: var(--gold);
+      border: 1px solid var(--gold-dark);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      display: none;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    /* 320px~600px 모바일 최적화 */
+    @media (max-width: 600px) {
+      .stat-value {
+        font-size: 1.18rem;
+      }
+      .stat-card {
+        padding: 14px;
+        min-height: 100px;
+      }
+      .input-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      button {
+        padding: 11px 10px;
+        font-size: 0.84rem;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- 상단 삼선 메뉴(좌) · 브랜드(중) · 35개국어(우) -->
-  <header>
-    <div class="header-left">
-      <button class="hamburger-btn" id="openMenuBtn" data-i18n-aria="openMenu" aria-label="삼선 메뉴 열기">☰</button>
-      <div class="header-nav-mini">
-        <a href="#onionArea" class="nav-pill" data-i18n="topWp">백서</a>
-        <a href="#onionArea" class="nav-pill" data-i18n="topLegal">법무</a>
-      </div>
-    </div>
-
-    <div class="brand">HK-WEB3</div>
-
-    <div class="header-right">
-      <select class="lang-select" id="langSelect" data-i18n-aria="selectLang" aria-label="언어 선택"></select>
-    </div>
-  </header>
-
-  <!-- 삼선 서랍 -->
-  <div class="drawer-overlay" id="drawerOverlay"></div>
-  <nav class="drawer" id="drawer">
-    <div class="drawer-header">
-      <span data-i18n="menuTitle">삼선 메뉴</span>
-      <button class="close-btn" id="closeMenuBtn" data-i18n-aria="closeMenu" aria-label="메뉴 닫기">✕</button>
-    </div>
-    <div class="drawer-nav">
-      <a href="#simulator" onclick="closeMenu()" data-i18n="navSim">📊 기본소득(UBI) 나누기</a>
-      <a href="#ledger" onclick="closeMenu()" data-i18n="navLedger">📒 장부(원장) 기록 보기</a>
-      <a href="#onionArea" onclick="closeMenu()" data-i18n="navOnion">🧅 양파 까기 (백서·질문·법무)</a>
-    </div>
+  <!-- ★ 최상단 유틸리티 바: 왼쪽 끝 '백서' / 오른쪽 끝 '한국어' ★ -->
+  <nav class="top-utility-bar">
+    <button class="btn-whitepaper" onclick="openWhitepaperSection()">백서</button>
+    <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+      <option value="ko" selected>한국어</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="zh">中文</option>
+      <option value="tl">Tagalog</option>
+    </select>
   </nav>
 
-  <main>
-    <section class="hero">
-      <div class="hero-badge" data-i18n="heroBadge">HK-WEB3 · 파이 SDK · 장부 연동</div>
-      <h1 data-i18n="heroTitle">어르신·회원 기본소득(UBI) 분배 안내판</h1>
-      <p data-i18n="heroSub">추천인 모임에서 나온 수익을 장부(원장) 규칙대로 어르신과 회원들에게 똑같이 나누는 화면입니다.</p>
-    </section>
-
-    <!-- 반반(2열) 입력 칸 -->
-    <section class="panel" id="simulator">
-      <div class="panel-title">
-        <span data-i18n="simTitle">분배 입력 (반반 2열)</span>
-        <button type="button" class="pi-btn" id="piAuthBtn" data-i18n="piAuthBtn">파이 SDK 연결</button>
+  <div class="container">
+    <!-- 상단 헤더 -->
+    <header>
+      <div class="brand">
+        <h1 id="titleText">HKWB · UBI 분배 시스템</h1>
+        <p id="subtitleText">Web3 디지털 뱅크 · HK홀딩스 30% & 직접기부 30% 연동</p>
       </div>
-      <div class="grid-2x2">
-        <div class="input-group">
-          <label for="totalRevenue" data-i18n="lblRevenue">나눠 줄 총 수익 (원)</label>
-          <input type="number" id="totalRevenue" value="10000000" min="0" step="100000" />
+      <div class="wallet-area">
+        <span id="walletStatus" class="badge">Pi 지갑 미연결</span>
+        <button class="btn-purple" onclick="connectPiWallet()">Pi 연결</button>
+      </div>
+    </header>
+
+    <!-- 1. 입력 설정 영역 -->
+    <section class="panel">
+      <h2 class="panel-title">1. 수익 및 참여 인원 설정</h2>
+      <div class="input-grid">
+        <div class="form-group">
+          <label for="totalRevenue">총 수익 (UBI / Pi 기준)</label>
+          <input type="number" id="totalRevenue" value="1000" min="0" step="1" />
         </div>
-        <div class="input-group">
-          <label for="memberCount" data-i18n="lblMembers">나눠 줄 어르신·회원 수 (명)</label>
-          <input type="number" id="memberCount" value="100" min="1" step="1" />
+        <div class="form-group">
+          <label for="memberCount">분배 참여 회원 수 (명)</label>
+          <input type="number" id="memberCount" value="10" min="1" step="1" />
         </div>
-        <div class="input-group">
-          <label for="equityRate" data-i18n="lblEquity">HK홀딩스 지분율 (%)</label>
-          <input type="number" id="equityRate" value="30" min="0" max="100" step="1" />
+        <div class="form-group">
+          <label for="referralCode">내 레퍼럴 코드</label>
+          <input type="text" id="referralCode" value="HKWB-LEADER" />
         </div>
-        <div class="input-group">
-          <label data-i18n="lblLedgerStatus">파이 SDK · 장부 상태</label>
-          <div class="ledger-status-box">
-            <span id="piStatusText" data-i18n="ledgerReady">장부 연결 준비됨</span>
-            <span>● 작동중</span>
-          </div>
+        <div class="form-group">
+          <label for="memoInput">분배 메모</label>
+          <input type="text" id="memoInput" value="정기 UBI 분배 정산" />
         </div>
-      </div>
-    </section>
-
-    <!-- 2×2 분배 결과 -->
-    <section class="grid-2x2" style="margin-bottom: 18px;">
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="cardTotalLabel">나눠 줄 총 수익</div>
-        <div class="stat-value" id="outTotalRevenue">10,000,000원</div>
-        <div class="stat-desc" data-i18n="cardTotalDesc">모임 전체 누적 수익</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="cardUbiLabel">한 분당 예상 기본소득</div>
-        <div class="stat-value highlight" id="outPerUserUbi">70,000원</div>
-        <div class="stat-desc" data-i18n="cardUbiDesc">지분 뺀 뒤 똑같이 나눔</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="cardHoldingLabel">HK홀딩스 적립 금액</div>
-        <div class="stat-value" id="outHoldingAmount">3,000,000원</div>
-        <div class="stat-desc" data-i18n="cardHoldingDesc">운영 및 모임 보호 적립</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label" data-i18n="cardRatioLabel">참여 인원 / 나눔 비율</div>
-        <div class="stat-value" id="outNetworkRatio">100명 (70%)</div>
-        <div class="stat-desc" data-i18n="cardRatioDesc">추천인 모임 자동 계산</div>
       </div>
     </section>
 
-    <!-- 장부(원장) 표 -->
-    <section class="panel" id="ledger">
-      <div class="panel-title">
-        <span data-i18n="ledgerTitle">📒 장부(원장) 정산 기록</span>
+    <!-- ★ 2×2 격자 레이아웃 (2행 2열) ★ -->
+    <section class="grid-2x2" aria-label="2x2 UBI 분배 결과">
+      <!-- 1행 1열 -->
+      <div class="stat-card highlight-gold">
+        <div class="stat-label">1인당 UBI 분배금</div>
+        <div class="stat-value" id="perPersonUbi">40.00 UBI</div>
+        <div class="stat-sub">배분 풀 40% ÷ 참여 인원</div>
       </div>
-      <div class="ledger-wrap">
-        <table class="ledger-table">
+
+      <!-- 1행 2열 -->
+      <div class="stat-card highlight-purple">
+        <div class="stat-label">HK홀딩스 적립 (30%)</div>
+        <div class="stat-value" id="hkHoldingsAmt">300.00 UBI</div>
+        <div class="stat-sub">순이익 30% HK홀딩스 귀속</div>
+      </div>
+
+      <!-- 2행 1열 -->
+      <div class="stat-card highlight-purple">
+        <div class="stat-label">직접 기부 (30%)</div>
+        <div class="stat-value" id="donationAmt">300.00 UBI</div>
+        <div class="stat-sub">국경 없는 의사회 직접 기부</div>
+      </div>
+
+      <!-- 2행 2열 -->
+      <div class="stat-card highlight-gold">
+        <div class="stat-label">UBI 총 배분 풀 (40%)</div>
+        <div class="stat-value" id="totalUbiPool">400.00 UBI</div>
+        <div class="stat-sub">참여 회원 전체 합산 지급액</div>
+      </div>
+    </section>
+
+    <!-- 2. 핵심 실행 메뉴 (5종) -->
+    <section class="panel">
+      <h2 class="panel-title">2. UBI 분배 핵심 기능 (5종)</h2>
+      <div class="btn-grid">
+        <button class="btn-gold" onclick="calculateUBI()">① UBI 분산 계산</button>
+        <button class="btn-outline" onclick="recordLedger()">② 분배 원장 기록</button>
+        <button class="btn-dark" onclick="copyReferralLink()">③ 레퍼럴 링크 복사</button>
+        <button class="btn-purple" onclick="payWithPiSDK()">④ Pi SDK 분배 결제</button>
+        <button class="btn-dark btn-full" onclick="exportLedgerJSON()">⑤ 원장 JSON 내보내기</button>
+      </div>
+    </section>
+
+    <!-- 3. 분배 원장 내역 -->
+    <section class="panel">
+      <h2 class="panel-title">3. 분배 원장 내역</h2>
+      <div class="table-wrap">
+        <table>
           <thead>
             <tr>
-              <th data-i18n="thId">번호</th>
-              <th data-i18n="thType">구분</th>
-              <th data-i18n="thAmount">금액</th>
-              <th data-i18n="thStatus">상태</th>
+              <th>일시</th>
+              <th>총수익</th>
+              <th>회원수</th>
+              <th>1인당 UBI</th>
+              <th>HK홀딩스(30%)</th>
+              <th>직접기부(30%)</th>
+              <th>비고</th>
             </tr>
           </thead>
-          <tbody id="ledgerBody"></tbody>
+          <tbody id="ledgerBody">
+            <tr>
+              <td colspan="7" class="empty-row">아직 기록된 원장 내역이 없습니다.</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </section>
 
-    <!-- 양파 까듯 펼치는 구역: 1겹 백서 / 2겹 8대 연동망 / 3겹 자주 묻는 질문 / 4겹 법무·규제 -->
-    <section class="panel" id="onionArea">
-      <div class="panel-title">
-        <span data-i18n="onionTitle">🧅 양파 까기 (백서 · 8대 연동망 · 질문 · 법무)</span>
+    <!-- 4. 백서 및 안내 아코디언 -->
+    <section class="panel" id="whitepaperSection">
+      <h2 class="panel-title">4. HKWB 백서 및 운영 원칙</h2>
+      <div class="accordion-item" id="wpItem1">
+        <button class="accordion-header" onclick="toggleAccordion('wpItem1')">
+          <span>HKWB 수익 분배 및 UBI 원칙</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="accordion-content">
+          HKWB Web3 디지털 뱅크에서 발생한 순이익은 <strong>HK홀딩스 30%</strong>, <strong>국경 없는 의사회 직접 기부 30%</strong>, <strong>회원 UBI 기본소득 배분 풀 40%</strong>로 투명하게 나뉩니다.
+        </div>
       </div>
 
-      <details class="onion-box" open>
-        <summary data-i18n="wpTitle">1겹 · 백서 (핵심 안내)</summary>
-        <div class="onion-inner" id="whitepaperList"></div>
-      </details>
+      <div class="accordion-item" id="wpItem2">
+        <button class="accordion-header" onclick="toggleAccordion('wpItem2')">
+          <span>레퍼럴 링크 복사 및 초대 연동 안내</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="accordion-content">
+          복사한 초대 링크(<code>?ref=코드</code>)를 통해 가입한 참여자는 본인 계정과 연결되어 UBI 분배 대상자로 함께 참여할 수 있습니다.
+        </div>
+      </div>
 
-      <details class="onion-box">
-        <summary data-i18n="netTitle">2겹 · 어르신도 쉬운 8대 분산 연동망</summary>
-        <div class="onion-inner" id="networkList"></div>
-      </details>
-
-      <details class="onion-box">
-        <summary data-i18n="faqTitle">3겹 · 자주 묻는 질문 (궁금증 풀이)</summary>
-        <div class="onion-inner" id="faqList"></div>
-      </details>
-
-      <details class="onion-box">
-        <summary data-i18n="legalTitle">4겹 · 법무 / 이용약관 / 자금세탁방지(AML·KYC) / 규제</summary>
-        <div class="onion-inner" id="legalList"></div>
-      </details>
+      <div class="accordion-item" id="wpItem3">
+        <button class="accordion-header" onclick="toggleAccordion('wpItem3')">
+          <span>분배 원장 기록 및 JSON 백업</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="accordion-content">
+          계산된 내역은 브라우저 로컬 원장에 영구 저장되며, 언제든 <strong>원장 JSON 내보내기</strong> 버튼으로 파일 백업 및 정산 검증에 활용할 수 있습니다.
+        </div>
+      </div>
     </section>
-  </main>
+  </div>
 
-  <!-- 하단 유튜브 · 틱톡 -->
-  <footer>
-    <div class="footer-socials">
-      <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-btn youtube" data-i18n="youtube">▶ 유튜브 (YouTube)</a>
-      <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-btn tiktok" data-i18n="tiktok">♪ 틱톡 (TikTok)</a>
-    </div>
-    <div class="copyright" data-i18n="copyright">© 2027 HK-WEB3. 모든 권리 보유.</div>
-  </footer>
+  <div id="toast"></div>
 
   <script>
-    // 파이 SDK 안전 초기화
-    (function initPiSdk() {
+    // Pi SDK 초기화
+    if (window.Pi) {
       try {
-        if (window.Pi && typeof window.Pi.init === 'function') {
-          window.Pi.init({ version: '2.0', sandbox: true });
-        }
+        Pi.init({ version: "2.0", sandbox: true });
       } catch (e) {
-        console.warn('파이 SDK 초기화 대기:', e);
+        console.warn("Pi SDK 초기화 실패:", e);
       }
-    })();
+    }
 
-    document.getElementById('piAuthBtn').addEventListener('click', async () => {
-      const statusEl = document.getElementById('piStatusText');
-      if (!window.Pi || typeof window.Pi.authenticate !== 'function') {
-        statusEl.textContent = '웹 미리보기 (파이 브라우저 대기)';
+    let currentUser = null;
+    let ledger = JSON.parse(localStorage.getItem("hkwb_ubi_ledger") || "[]");
+    let lastCalculation = {
+      revenue: 1000,
+      members: 10,
+      perPerson: 40,
+      hkHoldings: 300,
+      donation: 300,
+      ubiPool: 400
+    };
+
+    // 다국어 기본 텍스트 매핑
+    const i18nTitles = {
+      ko: { title: "HKWB · UBI 분배 시스템", sub: "Web3 디지털 뱅크 · HK홀딩스 30% & 직접기부 30% 연동" },
+      en: { title: "HKWB · UBI Distribution", sub: "Web3 Digital Bank · HK Holdings 30% & Direct Donation 30%" },
+      ja: { title: "HKWB · UBI 分配システム", sub: "Web3 デジタルバンク · HKホールディングス 30% & 直接寄付 30%" },
+      zh: { title: "HKWB · UBI 分配系统", sub: "Web3 数字银行 · HK控股 30% & 直接捐赠 30%" },
+      tl: { title: "HKWB · UBI Pamamahagi", sub: "Web3 Digital Bank · HK Holdings 30% & Direktang Donasyon 30%" }
+    };
+
+    function changeLanguage(lang) {
+      const t = i18nTitles[lang] || i18nTitles.ko;
+      document.getElementById("titleText").textContent = t.title;
+      document.getElementById("subtitleText").textContent = t.sub;
+      showToast("언어가 변경되었습니다 (" + lang.toUpperCase() + ")");
+    }
+
+    function openWhitepaperSection() {
+      const sec = document.getElementById("whitepaperSection");
+      const item = document.getElementById("wpItem1");
+      item.classList.add("open");
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("open");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 2800);
+    }
+
+    // Pi 지갑 연결
+    async function connectPiWallet() {
+      if (!window.Pi) {
+        showToast("Pi Browser 환경에서 실행해 주세요.");
         return;
       }
       try {
-        const auth = await window.Pi.authenticate(['username', 'payments'], (p) => console.log('미완료 결제:', p));
-        statusEl.textContent = `파이 연결됨: @${auth?.user?.username || '회원'}`;
+        const scopes = ["username", "payments"];
+        const onIncompletePaymentFound = (payment) => {
+          console.log("미완료 결제 발견:", payment);
+        };
+        const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+        currentUser = auth.user;
+        document.getElementById("walletStatus").textContent = "연결됨: @" + currentUser.username;
+        showToast("Pi 지갑 연결 완료: @" + currentUser.username);
       } catch (err) {
-        statusEl.textContent = '파이 연결 확인 필요';
+        console.error(err);
+        showToast("지갑 연결이 취소되었거나 실패했습니다.");
       }
-    });
-
-    const LANGS = [
-      { code: 'ko', name: '한국어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'en', name: '영어 (English)', rtl: false, unit: ' 원', peopleSuffix: '명' },
-      { code: 'ja', name: '일본어 (日本語)', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'zh-CN', name: '중국어 간체', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'zh-TW', name: '중국어 번체', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'es', name: '스페인어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'fr', name: '프랑스어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'de', name: '독일어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'it', name: '이탈리아어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'pt', name: '포르투갈어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'ru', name: '러시아어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'ar', name: '아랍어 (العربية)', rtl: true, unit: '원', peopleSuffix: '명' },
-      { code: 'he', name: '히브리어 (עברית)', rtl: true, unit: '원', peopleSuffix: '명' },
-      { code: 'fa', name: '페르시아어', rtl: true, unit: '원', peopleSuffix: '명' },
-      { code: 'ur', name: '우르두어', rtl: true, unit: '원', peopleSuffix: '명' },
-      { code: 'hi', name: '힌디어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'bn', name: '벵골어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'th', name: '태국어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'vi', name: '베트남어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'id', name: '인도네시아어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'ms', name: '말레이어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'tl', name: '타갈로그어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'tr', name: '튀르키예어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'nl', name: '네덜란드어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'pl', name: '폴란드어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'sv', name: '스웨덴어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'no', name: '노르웨이어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'da', name: '덴마크어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'fi', name: '핀란드어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'el', name: '그리스어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'cs', name: '체코어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'hu', name: '헝가리어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'ro', name: '루마니아어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'uk', name: '우크라이나어', rtl: false, unit: '원', peopleSuffix: '명' },
-      { code: 'sw', name: '스와힐리어', rtl: false, unit: '원', peopleSuffix: '명' }
-    ];
-
-    const BASE_KO = {
-      docTitle: 'HK-WEB3 | 기본소득(UBI) 및 수익 분배 안내판',
-      openMenu: '삼선 메뉴 열기', closeMenu: '메뉴 닫기', selectLang: '언어 선택',
-      topWp: '백서', topLegal: '법무', menuTitle: '삼선 메뉴',
-      navSim: '📊 기본소득(UBI) 나누기', navLedger: '📒 장부(원장) 기록 보기', navOnion: '🧅 양파 까기 (백서·질문·법무)',
-      heroBadge: 'HK-WEB3 · 파이 SDK · 장부 연동',
-      heroTitle: '어르신·회원 기본소득(UBI) 분배 안내판',
-      heroSub: '추천인 모임에서 나온 수익을 장부(원장) 규칙대로 어르신과 회원들에게 똑같이 나누는 화면입니다.',
-      simTitle: '분배 입력 (반반 2열)', piAuthBtn: '파이 SDK 연결',
-      lblRevenue: '나눠 줄 총 수익 (원)', lblMembers: '나눠 줄 어르신·회원 수 (명)',
-      lblEquity: 'HK홀딩스 지분율 (%)', lblLedgerStatus: '파이 SDK · 장부 상태', ledgerReady: '장부 연결 준비됨',
-      cardTotalLabel: '나눠 줄 총 수익', cardTotalDesc: '모임 전체 누적 수익',
-      cardUbiLabel: '한 분당 예상 기본소득', cardUbiDesc: '지분 뺀 뒤 똑같이 나눔',
-      cardHoldingLabel: 'HK홀딩스 적립 금액', cardHoldingDesc: '운영 및 모임 보호 적립',
-      cardRatioLabel: '참여 인원 / 나눔 비율', cardRatioDesc: '추천인 모임 자동 계산',
-      ledgerTitle: '📒 장부(원장) 정산 기록',
-      thId: '번호', thType: '구분', thAmount: '금액', thStatus: '상태',
-      rowHolding: 'HK홀딩스 적립', rowUbiPool: '기본소득 전체 풀', rowPerUser: '어르신·회원 1인당 지급', statusOk: '기록 완료',
-      onionTitle: '🧅 양파 까기 (백서 · 8대 연동망 · 질문 · 법무)',
-      wpTitle: '1겹 · 백서 (핵심 안내)', netTitle: '2겹 · 어르신도 쉬운 8대 분산 연동망',
-      faqTitle: '3겹 · 자주 묻는 질문 (궁금증 풀이)', legalTitle: '4겹 · 법무 / 이용약관 / 자금세탁방지(AML·KYC) / 규제',
-      youtube: '▶ 유튜브 (YouTube)', tiktok: '♪ 틱톡 (TikTok)', copyright: '© 2027 HK-WEB3. 모든 권리 보유.'
-    };
-
-    const WHITEPAPER_ITEMS = [
-      { t: '1. 70 대 30 나눔 원칙', d: '순이익의 30%는 HK홀딩스 운영·보호 적립금으로 넣고, 나머지 70%는 어르신과 회원 기본소득으로 나눕니다.' },
-      { t: '2. 이자 우대 및 해지 기준', d: '기본 은행 기준보다 +2%p 높게 설계하며, 중도 해지 시 2% 페널티 기준을 적용합니다.' },
-      { t: '3. 직접 기부 원칙', d: '복잡한 중간 재단 없이 국경 없는 의사회 등 검증된 기관에 직접 기부합니다.' }
-    ];
-
-    const NETWORK_ITEMS = [
-      { t: '1망 · 입출금 연결망', d: '어르신도 한눈에 금액과 입금처를 확인하는 연결망입니다.' },
-      { t: '2망 · 기본소득 분배망', d: '모임 수익을 인원수에 맞춰 자동으로 계산해 나누는 망입니다.' },
-      { t: '3망 · 장부 검증망', d: '적립금과 지급액이 맞는지 숫자로 바로 대조하는 장부입니다.' },
-      { t: '4~8망 · 보안·신원·지갑·감사·언어망', d: '6단계 본인확인, 3×3 패턴·QR, 다국어 전환을 하나로 묶었습니다.' }
-    ];
-
-    const FAQ_ITEMS = [
-      { t: '질문 1. "내 추천인으로 나눈다"는 뜻이 뭔가요?', d: '내가 직접 현금을 떼어주는 게 아니라, 내 추천 모임에서 생긴 수익이 규칙대로 회원들에게 자동 배분된다는 뜻입니다.' },
-      { t: '질문 2. 핸드폰에서 글자가 안 찌그러지나요?', d: '320px 작은 화면 기준으로 삼선 메뉴와 반반(2열) 입력칸이 한 줄에 맞게 고정됩니다.' }
-    ];
-
-    const LEGAL_ITEMS = [
-      { t: '이용약관', d: '본 화면은 기본소득 분배 시뮬레이션 및 안내용이며, 실제 금융 거래 시 별도 확인 절차를 따릅니다.' },
-      { t: '개인정보 처리방침', d: '언어 선택 등 최소 설정만 브라우저 저장소(localStorage)에 보관합니다.' },
-      { t: '자금세탁방지(AML·KYC) 및 규제(MiCA·CLARITY)', d: '국제 자금세탁방지 기준과 유럽·미국 등 디지털 자산 규제 방향을 참고합니다.' }
-    ];
-
-    function renderAccordion(id, items) {
-      document.getElementById(id).innerHTML = items.map((x) => `
-        <details class="acc-item">
-          <summary>${x.t}</summary>
-          <div class="acc-body">${x.d}</div>
-        </details>
-      `).join('');
     }
 
-    const I18N = Object.fromEntries(LANGS.map((l) => [l.code, { ...BASE_KO }]));
-    const langSelect = document.getElementById('langSelect');
-    LANGS.forEach((l) => {
-      const opt = document.createElement('option');
-      opt.value = l.code;
-      opt.textContent = l.name;
-      langSelect.appendChild(opt);
-    });
+    // ① UBI 분산 계산
+    function calculateUBI() {
+      const revenue = parseFloat(document.getElementById("totalRevenue").value) || 0;
+      const members = Math.max(1, parseInt(document.getElementById("memberCount").value, 10) || 1);
 
-    const totalRevenueEl = document.getElementById('totalRevenue');
-    const memberCountEl = document.getElementById('memberCount');
-    const equityRateEl = document.getElementById('equityRate');
+      const hkHoldings = revenue * 0.30; // HK홀딩스 30%
+      const donation = revenue * 0.30; // 국경 없는 의사회 직접 기부 30%
+      const ubiPool = revenue * 0.40; // 나머지 40% UBI 배분 풀
+      const perPerson = ubiPool / members;
 
-    function currentLangMeta() { return LANGS.find((l) => l.code === langSelect.value) || LANGS[0]; }
+      lastCalculation = { revenue, members, perPerson, hkHoldings, donation, ubiPool };
 
-    function applyI18n(code) {
-      const meta = LANGS.find((l) => l.code === code) || LANGS[0];
-      const dict = I18N[meta.code] || BASE_KO;
-      document.documentElement.lang = meta.code;
-      document.documentElement.dir = meta.rtl ? 'rtl' : 'ltr';
-      document.title = dict.docTitle;
-      localStorage.setItem('hk_web3_lang', meta.code);
+      document.getElementById("perPersonUbi").textContent = perPerson.toFixed(2) + " UBI";
+      document.getElementById("hkHoldingsAmt").textContent = hkHoldings.toFixed(2) + " UBI";
+      document.getElementById("donationAmt").textContent = donation.toFixed(2) + " UBI";
+      document.getElementById("totalUbiPool").textContent = ubiPool.toFixed(2) + " UBI";
 
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const k = el.getAttribute('data-i18n');
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-        const k = el.getAttribute('data-i18n-aria');
-        if (dict[k]) el.setAttribute('aria-label', dict[k]);
-      });
-      updateDashboard();
+      showToast("UBI 분산 계산이 완료되었습니다.");
     }
 
-    function updateDashboard() {
-      const meta = currentLangMeta();
-      const dict = I18N[meta.code] || BASE_KO;
-      const revenue = Math.max(0, Number(totalRevenueEl.value) || 0);
-      const members = Math.max(1, Number(memberCountEl.value) || 1);
-      const equityPct = Math.min(100, Math.max(0, Number(equityRateEl.value) || 0));
+    // ② 분배 원장 기록
+    function recordLedger() {
+      calculateUBI();
+      const memo = document.getElementById("memoInput").value.trim() || "정기 UBI 분배";
+      const entry = {
+        timestamp: new Date().toLocaleString("ko-KR"),
+        revenue: lastCalculation.revenue,
+        members: lastCalculation.members,
+        perPerson: Number(lastCalculation.perPerson.toFixed(2)),
+        hkHoldings: Number(lastCalculation.hkHoldings.toFixed(2)),
+        donation: Number(lastCalculation.donation.toFixed(2)),
+        ubiPool: Number(lastCalculation.ubiPool.toFixed(2)),
+        memo
+      };
 
-      const holdingAmount = revenue * (equityPct / 100);
-      const ubiPool = revenue - holdingAmount;
-      const perUserUbi = ubiPool / members;
-      const userPct = 100 - equityPct;
-
-      const fmt = (n) => Math.floor(n).toLocaleString('ko-KR') + meta.unit;
-      document.getElementById('outTotalRevenue').textContent = fmt(revenue);
-      document.getElementById('outPerUserUbi').textContent = fmt(perUserUbi);
-      document.getElementById('outHoldingAmount').textContent = fmt(holdingAmount);
-      document.getElementById('outNetworkRatio').textContent = `${members.toLocaleString('ko-KR')}${meta.peopleSuffix} (${userPct}%)`;
-
-      document.getElementById('ledgerBody').innerHTML = `
-        <tr><td>#장부-01</td><td>${dict.rowHolding} (${equityPct}%)</td><td>${fmt(holdingAmount)}</td><td><span class="badge-ok">${dict.statusOk}</span></td></tr>
-        <tr><td>#장부-02</td><td>${dict.rowUbiPool} (${userPct}%)</td><td>${fmt(ubiPool)}</td><td><span class="badge-ok">${dict.statusOk}</span></td></tr>
-        <tr><td>#장부-03</td><td>${dict.rowPerUser}</td><td style="color:#f5c451;font-weight:700;">${fmt(perUserUbi)}</td><td><span class="badge-ok">${dict.statusOk}</span></td></tr>
-      `;
+      ledger.unshift(entry);
+      localStorage.setItem("hkwb_ubi_ledger", JSON.stringify(ledger));
+      renderLedger();
+      showToast("분배 원장에 기록되었습니다.");
     }
 
-    const drawer = document.getElementById('drawer');
-    const drawerOverlay = document.getElementById('drawerOverlay');
-    const openMenu = () => { drawer.classList.add('active'); drawerOverlay.classList.add('active'); };
-    const closeMenu = () => { drawer.classList.remove('active'); drawerOverlay.classList.remove('active'); };
+    // ③ 레퍼럴 링크 복사
+    async function copyReferralLink() {
+      const code = document.getElementById("referralCode").value.trim() || "HKWB";
+      const link = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(code)}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("레퍼럴 링크가 복사되었습니다!");
+      } catch (e) {
+        const temp = document.createElement("textarea");
+        temp.value = link;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("레퍼럴 링크가 복사되었습니다!");
+      }
+    }
 
-    document.getElementById('openMenuBtn').addEventListener('click', openMenu);
-    document.getElementById('closeMenuBtn').addEventListener('click', closeMenu);
-    drawerOverlay.addEventListener('click', closeMenu);
+    // ④ Pi SDK 분배 결제
+    function payWithPiSDK() {
+      if (!window.Pi) {
+        showToast("Pi Browser에서 결제 기능을 사용할 수 있습니다.");
+        return;
+      }
+      calculateUBI();
+      const amount = Number(lastCalculation.perPerson.toFixed(2));
+      const memo = document.getElementById("memoInput").value.trim() || "HKWB UBI 분배 결제";
 
-    langSelect.addEventListener('change', (e) => applyI18n(e.target.value));
-    [totalRevenueEl, memberCountEl, equityRateEl].forEach((el) => el.addEventListener('input', updateDashboard));
+      try {
+        Pi.createPayment(
+          {
+            amount: amount > 0 ? amount : 0.01,
+            memo: memo,
+            metadata: {
+              type: "UBI_DISTRIBUTION",
+              hkHoldings: lastCalculation.hkHoldings,
+              donation: lastCalculation.donation
+            }
+          },
+          {
+            onReadyForServerApproval: function (paymentId) {
+              console.log("서버 승인 대기:", paymentId);
+              showToast("결제 요청 생성 완료 (ID: " + paymentId + ")");
+            },
+            onReadyForServerCompletion: function (paymentId, txid) {
+              console.log("결제 완료 처리:", paymentId, txid);
+              showToast("Pi SDK 분배 결제가 완료되었습니다.");
+            },
+            onCancel: function (paymentId) {
+              console.log("결제 취소:", paymentId);
+              showToast("결제가 취소되었습니다.");
+            },
+            onError: function (error, payment) {
+              console.error("결제 오류:", error, payment);
+              showToast("결제 중 오류가 발생했습니다.");
+            }
+          }
+        );
+      } catch (err) {
+        console.error(err);
+        showToast("결제를 시작할 수 없습니다. Pi 지갑을 먼저 연결하세요.");
+      }
+    }
 
-    renderAccordion('whitepaperList', WHITEPAPER_ITEMS);
-    renderAccordion('networkList', NETWORK_ITEMS);
-    renderAccordion('faqList', FAQ_ITEMS);
-    renderAccordion('legalList', LEGAL_ITEMS);
+    // ⑤ 원장 JSON 내보내기
+    function exportLedgerJSON() {
+      if (ledger.length === 0) {
+        showToast("내보낼 원장 데이터가 없습니다.");
+        return;
+      }
+      const dataStr = JSON.stringify(ledger, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hkwb_ubi_ledger_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("원장 JSON 파일이 다운로드되었습니다.");
+    }
 
-    const savedLang = localStorage.getItem('hk_web3_lang');
-    langSelect.value = I18N[savedLang] ? savedLang : 'ko';
-    applyI18n(langSelect.value);
+    // 원장 테이블 렌더링
+    function renderLedger() {
+      const tbody = document.getElementById("ledgerBody");
+      if (ledger.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-row">아직 기록된 원장 내역이 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = ledger
+        .map(
+          (row) => `
+        <tr>
+          <td>${row.timestamp}</td>
+          <td>${row.revenue}</td>
+          <td>${row.members}명</td>
+          <td style="color:#f5c542;font-weight:700;">${row.perPerson} UBI</td>
+          <td>${row.hkHoldings}</td>
+          <td>${row.donation}</td>
+          <td>${row.memo}</td>
+        </tr>
+      `
+        )
+        .join("");
+    }
+
+    // 초기 실행
+    calculateUBI();
+    renderLedger();
   </script>
 </body>
 </html>
-
