@@ -58,23 +58,7 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 12px;
       margin-bottom: 10px;
-      flex-wrap: wrap;
     }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .logo-badge {
-      width: 48px; height: 48px; border-radius: 14px;
-      background: linear-gradient(135deg, var(--purple), #ec4899);
-      display: grid; place-items: center; font-weight: 900; font-size: 12px; flex-shrink: 0;
-    }
-
-    .brand-title { font-size: 22px; font-weight: 900; color: #fbbf24; }
 
     select#langSelect {
       background-color: var(--card-2);
@@ -86,7 +70,6 @@
       border-radius: 12px;
       cursor: pointer;
       font-size: 13px;
-      max-width: 100%;
     }
     select#langSelect option { background-color: #161229; color: #f5f3ff; }
 
@@ -214,7 +197,7 @@
     }
     .doc-item.open .doc-a { display: block; }
 
-    .legal-box {
+    .legal-box, .wp-summary-list {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 14px; font-size: 13px; color: #e9d5ff; display: grid; gap: 8px;
     }
@@ -244,7 +227,6 @@
     }
     @media (max-width: 480px) {
       .summary-grid-2x2 { grid-template-columns: 1fr; }
-      .brand-title { font-size: 19px; }
     }
   </style>
 </head>
@@ -252,11 +234,7 @@
   <main class="app">
     <section class="panel">
       <div class="top-header">
-        <div class="brand-group">
-          <button id="openDocsHeaderBtn" class="btn-menu" type="button" aria-label="백서 및 법무 메뉴">≡ 백서·법무</button>
-          <div class="logo-badge">HKWB</div>
-          <div class="brand-title">HK-WEB3</div>
-        </div>
+        <button id="openDocsHeaderBtn" class="btn-menu" type="button" aria-label="백서 메뉴">≡ 백서·법무</button>
         <select id="langSelect" aria-label="언어 선택"></select>
       </div>
       <div id="langMeta" class="meta-line">한국어 (KO) · 60개국어 지원</div>
@@ -342,7 +320,7 @@
     </section>
 
     <section class="panel" id="docsSection">
-      <div class="section-title">백서 50선 · FAQ 20선 · 법무</div>
+      <div class="section-title">백서 요약 · FAQ · 법무</div>
 
       <button class="accordion-header" type="button" data-acc="legalBody">
         <span>⚖️ 이용약관 · 개인정보처리방침 · AML/KYC · MiCA/CLARITY</span>
@@ -358,13 +336,19 @@
       </div>
 
       <button class="accordion-header" type="button" data-acc="wpBody">
-        <span>📘 백서 50선 전체 보기 (50개)</span>
+        <span>📘 백서 핵심 요약 (3줄)</span>
         <span>▼</span>
       </button>
-      <div id="wpBody" class="accordion-body"></div>
+      <div id="wpBody" class="accordion-body">
+        <div class="wp-summary-list">
+          <div><strong>1. UBI 마을 비전:</strong> 고령층과 로봇 인프라가 결합해 기초생활 안전망을 자립 운영하는 HK-WEB3 공동체 모델입니다.</div>
+          <div><strong>2. 40% UBI·30% 홀딩스:</strong> 분배 대상 수익의 40%를 기본소득 풀로 적립하고, 30%는 HK홀딩스 재투자로 관리합니다.</div>
+          <div><strong>3. 30% 직접기부·레퍼럴:</strong> 30%는 인도적 기관에 직접 집행하며, 초대 코드(ljw2358) 기반 투명한 분배 체계를 갖춥니다.</div>
+        </div>
+      </div>
 
       <button class="accordion-header" type="button" data-acc="faqBody">
-        <span>❓ FAQ 20선 전체 보기 (20개)</span>
+        <span>❓ FAQ 아코디언</span>
         <span>▼</span>
       </button>
       <div id="faqBody" class="accordion-body"></div>
@@ -449,80 +433,13 @@
       { title: "10. UBI 배당 안내", sla: "즉시", detail: "UBI 분배·홀딩스 30% 음성 설명" }
     ];
 
-    const WP_50 = [
-      ["UBI 마을 비전", "고령층과 로봇 인프라가 결합해 기초생활 안전망을 자립 운영하는 HK-WEB3 공동체 모델입니다."],
-      ["40% UBI 풀 구조", "분배 대상 수익의 40%를 기본소득 풀로 적립해 등록 어르신 및 회원에게 균등·정기 배분합니다."],
-      ["30% HK홀딩스 적립", "순이익의 30%는 HK홀딩스 자본 완충 및 장기 로봇·플랫폼 재투자 계좌로 적립합니다."],
-      ["30% 직접기부 원칙", "나머지 30%는 재단 설립 비용을 줄이기 위해 국경 없는 의사회 등 현장 인도주의 기관에 직접 집행합니다."],
-      ["레퍼럴 상생 모델", "초대 코드(ljw2358 등)로 연결된 공동체 기여도를 기록해 분배 투명성과 참여 유인을 높입니다."],
-      ["로봇 5×2 SLA 체계", "현장 돌봄 10개 과업에 응답 시간·오차·주기 기준을 부여해 서비스 품질을 검증합니다."],
-      ["아침 안부 센서", "기상·심박·활동 패턴을 5분 SLA 기준으로 점검하고 이상 시 보호자에게 즉시 통보합니다."],
-      ["자율 장보기 물류", "생필품·식료품 주문을 60분 SLA 내 근거리 자율카트로 배송해 이동 부담을 낮춥니다."],
-      ["복약 관리 프로토콜", "처방 시간 ±3분 오차 범위 내 복약 알림과 이행 확인을 기록해 건강 리스크를 줄입니다."],
-      ["다국어 마을 회의", "60개국어 자막·요약 지원을 통해 외국인 가족과 다문화 구성원도 의사결정에 참여합니다."],
-      ["비상 안전 순찰", "30분 주기 순찰로 가스 누출, 화재 연기, 낙상 징후를 조기 탐지합니다."],
-      ["긴급 호출 연계", "위급 상황 발생 시 5초 내 위치·상태 패킷을 보호자 및 응급 대응 채널로 전달합니다."],
-      ["생활 정리·방역", "일 1회 동선 장애물 제거와 살균 소독을 수행해 실내 낙상과 감염을 예방합니다."],
-      ["병원·관공서 동행", "예약 기반 이동 지원으로 진료 접수, 서류 안내, 승하차 안전을 보조합니다."],
-      ["공동정산 원장", "현장 SLA 이행 증빙과 분배 계산 스냅샷을 연결해 사후 정산 분쟁을 최소화합니다."],
-      ["3×3 패턴 보안", "4점 이상 연결 패턴 검증을 1차 게이트로 사용해 무작위 접근을 차단합니다."],
-      ["보안 QR 게이트", "패턴 통과 및 갱신 시 생성되는 토큰 기반 QR로 현장 단말 인증을 이중화합니다."],
-      ["양파 아코디언 UX", "보안·법무·백서 계층을 접이식으로 감춰 첫 화면 정보 과밀과 피로도를 낮춥니다."],
-      ["모바일 자동 레이아웃", "4×2 액션·입력 격자와 2×2 요약 격자가 화면 폭에 맞춰 2열·1열로 자동 전환됩니다."],
-      ["60개국어 지원", "우측 상단 선택기로 60개 언어 코드를 즉시 전환할 수 있도록 확장 구조를 유지합니다."],
-      ["개인기업 거버넌스", "초기 운영 주체의 책임 소재를 명확히 하고 단계적 법인·지주 구조로 확장합니다."],
-      ["HK홀딩스 재무", "30% 적립분은 단기 배당 소진이 아닌 설비 유지·교체 충당금으로 분리 관리합니다."],
-      ["직접기부 투명성", "기부 집행 내역과 수혜 기관 영수증 기준을 정기 공개해 신뢰를 확보합니다."],
-      ["SLA 증빙 해시", "작업 완료 시각, 센서 요약, 레퍼럴 코드를 묶어 무결성 확인용 해시를 남깁니다."],
-      ["오프라인 복원력", "단일 HTML 내장 계산기로 네트워크 불안정 구간에서도 분배 시뮬레이션이 멈추지 않습니다."],
-      ["고령친화 UI", "큰 대비, 명확한 버튼 라벨, 짧은 문장으로 시니어 사용자의 오조작을 줄입니다."],
-      ["음성 안내 설계", "화면 판독이 어려운 이용자를 위해 분배 결과와 알림을 음성으로 읽어줄 수 있게 설계합니다."],
-      ["보호자 알림 연동", "안부 미확인·긴급 호출 시 지정 보호자에게 핵심 요약만 신속 전달합니다."],
-      ["지역상권 연계", "장보기·돌봄 물량을 지역 마트·약국과 연계해 마을 내 경제 순환을 만듭니다."],
-      ["UAM 이동 연계", "장거리 의료·광역 이동 수요를 미래 항공·모빌리티 노드와 단계적으로 연결합니다."],
-      ["에너지 효율 운영", "충전 스케줄과 순찰 주기를 전력 단가·야간 부하에 맞춰 최적화합니다."],
-      ["데이터 최소화", "분배 계산에 필요한 최소 식별자만 다루고 불필요한 생체 원본 저장을 제한합니다."],
-      ["접근성 표준", "키보드 포커스, ARIA 라벨, 터치 영역 확보로 다양한 기기에서 조작 가능하게 합니다."],
-      ["분쟁 조정 절차", "SLA 미달이나 정산 이의 제기 시 증빙 대조·재전송·이의 검토 순서를 따릅니다."],
-      ["감사 로그 보관", "원장 기록, 재전송 횟수, 내보내기 시각을 남겨 운영 이력을 추적합니다."],
-      ["예치·이율 기준", "디지털 뱅킹 연계 시 기준금리 대비 투명한 가산 구조와 리스크 고지를 병기합니다."],
-      ["중도해지 원칙", "약정 해지 시 유동성 보호를 위한 사전 고지된 수수료·정산 기준을 적용합니다."],
-      ["유동성 완충", "급격한 출금·정산 요청에 대비해 예비 풀을 별도로 구분해 관리합니다."],
-      ["위기 대응 시나리오", "정전, 통신 두절, 서버 지연 시 수동 원장 내보내기와 재전송 큐로 대응합니다."],
-      ["커뮤니티 투표", "주요 SLA 변경 및 기부처 추천은 회원 의견 수렴 절차를 거쳐 반영합니다."],
-      ["신규 회원 온보딩", "레퍼럴 확인, 기본 안내 숙지, 보안 게이트 테스트를 거쳐 참여를 시작합니다."],
-      ["파트너 검증", "로봇·물류·의료 연계 기관의 자격, 보험, 보안 기준을 사전 점검합니다."],
-      ["AML/KYC 준수", "자금세탁 방지 및 본인확인 기준을 적용해 비정상 거래를 차단합니다."],
-      ["MiCA 정합성", "유럽 디지털 자산 규제 원칙에 맞춰 공시·준비금·이용자 보호 항목을 점검합니다."],
-      ["CLARITY 기준", "미국 시장 구조 논의 기준을 참고해 역할 분리와 투명한 보고 체계를 지향합니다."],
-      ["국경간 호환성", "다국어 표기와 표준 JSON 내보내기로 해외 파트너 시스템과 연동하기 쉽게 합니다."],
-      ["버전 관리 정책", "단일 파일 배포 시 변경 이력과 캐시 무효화 기준을 명확히 유지합니다."],
-      ["장애 복구 SLA", "핵심 계산·원장 화면의 신속한 재로딩과 재전송 복구를 최우선 목표로 둡니다."],
-      ["장기 로드맵", "마을 실증 → 다거점 확장 → 자율 돌봄·금융 통합 순으로 단계적 고도화를 추진합니다."],
-      ["윤리 강령", "어르신의 존엄, 자율성, 안전을 최우선 가치로 삼으며 과장·기만적 수익 약속을 금합니다."]
-    ];
-
     const FAQ_LIST = [
       ["UBI 분배 비율은 어떻게 되나요?", "40%는 UBI 풀, 30%는 HK홀딩스 적립, 30%는 직접기부로 계산됩니다."],
       ["레퍼럴 코드는 어떻게 쓰나요?", "내 레퍼럴 코드를 입력하고 수익과 인원수를 넣으면 1인당 UBI가 계산됩니다."],
       ["원장 기록은 어디에 쌓이나요?", "분배 원장 기록 버튼을 누를 때마다 누적 건수가 증가하며 내보내기가 가능합니다."],
       ["3×3 패턴은 왜 접혀 있나요?", "화면을 깔끔하게 유지하기 위해 아코디언 형태로 숨겨 두었습니다."],
       ["보안 QR은 언제 갱신되나요?", "패턴 인증을 통과하거나 보안 QR 갱신 버튼을 누르면 새 토큰으로 그려집니다."],
-      ["원장 재전송은 어떤 기능인가요?", "최근 계산·기록된 분배 원장 데이터를 재전송 카운트와 함께 확인합니다."],
-      ["언어 변경은 어디서 하나요?", "오른쪽 상단 드롭다운에서 60개국어 중 선택할 수 있습니다."],
-      ["백서·법무는 어디서 열리나요?", "왼쪽 상단 백서·법무 햄버거 버튼 또는 하단 아코디언에서 바로 열 수 있습니다."],
-      ["모바일에서도 깨지지 않나요?", "4×2는 720px 이하에서 2×2로, 2×2 요약은 480px 이하에서 1열로 자동 전환됩니다."],
-      ["로봇 10개 항목은 무엇인가요?", "안부·장보기·복약·회의·순찰·긴급·청소·동행·정산·배당 안내입니다."],
-      ["내보내기는 어떤 형식인가요?", "현재 레퍼럴·수익·인원·분배 결과를 JSON 텍스트로 복사하거나 팝업으로 보여줍니다."],
-      ["패턴 최소 길이는 몇 칸인가요?", "최소 4개 점을 연결해야 패턴 검증이 통과됩니다."],
-      ["브라우저를 닫아도 계산기가 작동하나요?", "단일 HTML 내장 로직으로 오프라인 환경에서도 계산이 동작합니다."],
-      ["직접기부 대상은 어떻게 정하나요?", "운영 정책 및 인도적 지원 기준에 따라 투명하게 집행합니다."],
-      ["HK홀딩스 30%의 목적은 무엇인가요?", "장기 인프라 투자와 재무 안정성 확보를 위한 적립입니다."],
-      ["AML/KYC는 왜 안내하나요?", "규제 준수와 계정 보호를 위한 기본 고지 사항입니다."],
-      ["MiCA와 CLARITY는 무엇인가요?", "주요 권역의 디지털 자산 규율 프레임워크를 참고한 안내입니다."],
-      ["ASI 삐니 고객센터는 무엇인가요?", "분배 규칙·재전송·보안 게이트를 즉시 안내하는 내장 상담 창입니다."],
-      ["표어는 몇 초마다 바뀌나요?", "5초 간격으로 3개 핵심 표어가 순환합니다."],
-      ["추가 수정은 어떻게 요청하나요?", "원하시는 항목명과 위치만 말씀해 주시면 바로 반영합니다."]
+      ["원장 재전송은 어떤 기능인가요?", "최근 계산·기록된 분배 원장 데이터를 재전송 카운트와 함께 확인합니다."]
     ];
 
     const openModal = (title, body) => {
@@ -535,18 +452,6 @@
     });
 
     let piSession = { connected: false, user: null, lastIncompletePaymentId: null };
-    function serverHook(path, payload) {
-      if (!PI_SDK_CONFIG.apiBase) return Promise.resolve({ mocked: true, path, payload });
-      return fetch(`${PI_SDK_CONFIG.apiBase}${path}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).then((r) => r.json()).catch(() => ({ queued: true, path }));
-    }
-    function onIncompletePaymentFound(payment) {
-      piSession.lastIncompletePaymentId = payment?.identifier || "PENDING";
-      return serverHook("/api/pi/incomplete", { payment });
-    }
     (function initPiGuard() {
       const pi = window.Pi;
       if (!pi || typeof pi.authenticate !== "function") return;
@@ -554,12 +459,12 @@
         if (typeof pi.init === "function") {
           pi.init({ version: PI_SDK_CONFIG.version, sandbox: PI_SDK_CONFIG.sandbox });
         }
-        pi.authenticate(PI_SDK_CONFIG.scopes, onIncompletePaymentFound)
-          .then((auth) => {
-            piSession.connected = true;
-            piSession.user = auth?.user || null;
-          })
-          .catch(() => {});
+        pi.authenticate(PI_SDK_CONFIG.scopes, (payment) => {
+          piSession.lastIncompletePaymentId = payment?.identifier || "PENDING";
+        }).then((auth) => {
+          piSession.connected = true;
+          piSession.user = auth?.user || null;
+        }).catch(() => {});
       } catch (_) {}
     })();
 
@@ -747,16 +652,6 @@
       renderQR(`HKWB-QR-${suffix}`);
     });
 
-    const wpBody = document.getElementById("wpBody");
-    WP_50.forEach(([topic, body], idx) => {
-      const num = idx + 1;
-      const item = document.createElement("div");
-      item.className = "doc-item";
-      item.innerHTML = `<button class="doc-q" type="button">백서 ${num}. ${topic}</button><div class="doc-a">${body}</div>`;
-      item.querySelector(".doc-q").addEventListener("click", () => item.classList.toggle("open"));
-      wpBody.appendChild(item);
-    });
-
     const faqBody = document.getElementById("faqBody");
     FAQ_LIST.forEach(([q, a], idx) => {
       const item = document.createElement("div");
@@ -779,7 +674,7 @@
       } else if (text.includes("패턴") || text.includes("QR") || text.includes("보안")) {
         answer = "3×3 패턴을 4개 이상 연결해 검증하면 보안 QR 토큰이 갱신됩니다.";
       } else if (text.toLowerCase().includes("sdk") || text.includes("파이")) {
-        answer = `현재 Pi SDK 상태: ${piSession.connected ? "연결됨" : "일반 브라우저 가드 활성"}. Pi Browser에서 인증·결제 콜백이 동작합니다.`;
+        answer = `현재 Pi SDK 상태: ${piSession.connected ? "연결됨" : "일반 브라우저 가드 활성"}.`;
       }
       csLog.textContent = `나: ${text}\nASI 삐니: ${answer}`;
     }
@@ -796,4 +691,3 @@
   </script>
 </body>
 </html>
-
