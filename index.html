@@ -60,6 +60,10 @@
       margin-bottom: 10px;
     }
 
+    .header-logo {
+      font-size: 20px; font-weight: 900; color: #fbbf24;
+    }
+
     select#langSelect {
       background-color: var(--card-2);
       color: #fde68a;
@@ -79,7 +83,7 @@
     }
     button:active { transform: scale(0.98); }
 
-    .btn-menu { background: var(--purple-2); color: #fff; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-menu { background: var(--purple-2); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
     .btn-amber { background: linear-gradient(135deg, var(--amber), var(--amber-2)); color: #161006; }
     .btn-purple { background: var(--purple-2); color: #fff; }
     .btn-ghost { background: var(--card-2); color: #fde68a; border: 1px solid var(--border); }
@@ -100,7 +104,7 @@
     .section-title { font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 4px; }
     .section-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 
-    .grid-5x2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid-2x5 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .task-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px;
       display: flex; flex-direction: column; gap: 5px; text-align: start;
@@ -109,17 +113,17 @@
     .task-sub { font-size: 12px; color: var(--muted); }
     .task-sla { font-size: 11px; font-weight: 700; color: #5eead4; }
 
-    .grid-4x2 {
+    .grid-2x4 {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 12px;
     }
-    .grid-4x2 .field-box {
+    .grid-2x4 .field-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -130,17 +134,12 @@
       width: 100%; background: var(--card-2); color: var(--text); padding: 8px 10px;
       outline: none; border-radius: 10px; border: 1px solid var(--border); font-size: 13px;
     }
-    .grid-4x2 button {
-      font-size: 12px;
-      padding: 12px 8px;
-      height: 100%;
-      line-height: 1.25;
-    }
 
     .summary-grid-2x2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
+      margin-top: 10px;
     }
     .summary-cell {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
@@ -222,10 +221,9 @@
       border-radius: 16px; padding: 18px; max-height: 85vh; overflow: auto;
     }
 
-    @media (max-width: 720px) {
-      .grid-4x2 { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 480px) {
+    @media (max-width: 600px) {
+      .grid-2x5 { grid-template-columns: 1fr; }
+      .grid-2x4 { grid-template-columns: 1fr; }
       .summary-grid-2x2 { grid-template-columns: 1fr; }
     }
   </style>
@@ -234,7 +232,8 @@
   <main class="app">
     <section class="panel">
       <div class="top-header">
-        <button id="openDocsHeaderBtn" class="btn-menu" type="button" aria-label="백서 메뉴">≡ 백서·법무</button>
+        <button id="openDocsHeaderBtn" class="btn-menu" type="button" aria-label="메뉴">≡</button>
+        <div class="header-logo">HK-WEB3</div>
         <select id="langSelect" aria-label="언어 선택"></select>
       </div>
       <div id="langMeta" class="meta-line">한국어 (KO) · 60개국어 지원</div>
@@ -247,32 +246,34 @@
     </section>
 
     <section class="panel">
-      <div class="section-title">로봇이 할 일 · 5×2 (10개 항목)</div>
+      <div class="section-title">로봇이 할 일 · 2×5 (10개 항목)</div>
       <div class="section-desc">어르신 생활과 가장 가까운 10가지 현장 임무입니다. 클릭하면 상세가 열립니다.</div>
-      <div id="tasksGrid" class="grid-5x2"></div>
+      <div id="tasksGrid" class="grid-2x5"></div>
     </section>
 
     <section class="panel">
-      <div class="section-title">내 레퍼럴로 UBI 나누기</div>
-      <div class="section-desc">입력 3칸과 실행 버튼 5칸을 4×2 격자로 배치했습니다. (UBI 40% · HK홀딩스 30% · 직접기부 30%)</div>
+      <div class="section-title">내 레퍼럴로 UBI 나누기 · 2×4</div>
+      <div class="section-desc">입력 3칸과 버튼 5칸(총 8개 항목)을 2열 4행(2×4) 격자로 배치했습니다. (UBI 40% · HK홀딩스 30% · 직접기부 30%)</div>
 
-      <div class="grid-4x2">
+      <div class="grid-2x4">
         <div class="field-box">
           <label class="form-label" for="refCodeInput">내 레퍼럴 코드</label>
           <input id="refCodeInput" type="text" value="ljw2358" />
         </div>
+        <button id="calcBtn" class="btn-amber" type="button">UBI 분배 계산</button>
+
         <div class="field-box">
           <label class="form-label" for="profitInput">분배 대상 수익</label>
           <input id="profitInput" type="number" value="1000" min="0" />
         </div>
+        <button id="recordBtn" class="btn-purple" type="button">분배 원장 기록</button>
+
         <div class="field-box">
           <label class="form-label" for="eldersInput">어르신·회원 수</label>
           <input id="eldersInput" type="number" value="10" min="1" />
         </div>
-        <button id="calcBtn" class="btn-amber" type="button">UBI 분배 계산</button>
-
-        <button id="recordBtn" class="btn-purple" type="button">분배 원장 기록</button>
         <button id="copyRefBtn" class="btn-ghost" type="button">레퍼럴 링크 복사</button>
+
         <button id="resendBtn" class="btn-teal" type="button">분배 결제 원장 재전송</button>
         <button id="exportBtn" class="btn-ghost" type="button">내보내기</button>
       </div>
