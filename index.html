@@ -61,7 +61,7 @@
     }
 
     .header-logo {
-      font-size: 20px; font-weight: 900; color: #fbbf24;
+      font-size: 20px; font-weight: 900; color: #fbbf24; flex: 1; text-align: center;
     }
 
     select#langSelect {
@@ -69,7 +69,7 @@
       color: #fde68a;
       border: 1.5px solid #f59e0b;
       font-weight: 800;
-      padding: 10px 14px;
+      padding: 8px 12px;
       outline: none;
       border-radius: 12px;
       cursor: pointer;
@@ -83,7 +83,7 @@
     }
     button:active { transform: scale(0.98); }
 
-    .btn-menu { background: var(--purple-2); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+    .btn-menu { background: var(--purple-2); color: #fff; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
     .btn-amber { background: linear-gradient(135deg, var(--amber), var(--amber-2)); color: #161006; }
     .btn-purple { background: var(--purple-2); color: #fff; }
     .btn-ghost { background: var(--card-2); color: #fde68a; border: 1px solid var(--border); }
@@ -104,6 +104,7 @@
     .section-title { font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 4px; }
     .section-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 
+    /* 로봇 작업: 2×5 (2열 5행) */
     .grid-2x5 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .task-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px;
@@ -113,6 +114,7 @@
     .task-sub { font-size: 12px; color: var(--muted); }
     .task-sla { font-size: 11px; font-weight: 700; color: #5eead4; }
 
+    /* 레퍼럴 UBI 분배: 2×4 (2열 4행 · 총 8개 항목) */
     .grid-2x4 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -123,7 +125,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -135,6 +137,7 @@
       outline: none; border-radius: 10px; border: 1px solid var(--border); font-size: 13px;
     }
 
+    /* 최종 요약: 2×2 */
     .summary-grid-2x2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -253,7 +256,7 @@
 
     <section class="panel">
       <div class="section-title">내 레퍼럴로 UBI 나누기 · 2×4</div>
-      <div class="section-desc">입력 3칸과 버튼 5칸(총 8개 항목)을 2열 4행(2×4) 격자로 배치했습니다. (UBI 40% · HK홀딩스 30% · 직접기부 30%)</div>
+      <div class="section-desc">입력 3칸과 실행 버튼 5칸(총 8개 항목)을 2열 4행(2×4) 격자로 배치했습니다. (UBI 40% · HK홀딩스 30% · 직접기부 30%)</div>
 
       <div class="grid-2x4">
         <div class="field-box">
@@ -692,3 +695,4 @@
   </script>
 </body>
 </html>
+
